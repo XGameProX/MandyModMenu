@@ -16678,8 +16678,34 @@ struct CloseAfterClicks {
         return !cc_panel_lock(lk) || !std::all_of(g_ccui.ev.begin(), g_ccui.ev.end(), cc_rows_camera);
     }
 } g_close_clicks;
+// Mandy (Angel 12-28): the players list shows the face as it was edited - the face's picture goes out when CARA is left
+// (or the editor closes), never when it is opened; every change on CARA makes the picture be taken again (2 s after the
+// last change, while the camera is still on the face).
+void mandy_face_export(const std::wstring& png);
+void mandy_face_tick()
+{
+    static bool was_on_face = false;
+    const bool on_face = g_cc.open && g_cc.page == P_FACE;
+    if (was_on_face && !on_face && !g_su_thumb_dir.empty()) {
+        const std::wstring f = tb_path(9, tb_who_key());
+        if (GetFileAttributesW(f.c_str()) != INVALID_FILE_ATTRIBUTES)
+            mandy_face_export(f);
+    }
+    was_on_face = on_face;
+}
+void mandy_face_changed()
+{
+    static double at = -1;
+    if (g_now - at < 0.4)
+        return;
+    at = g_now;
+    std::error_code ec;
+    std::filesystem::remove(tb_path(9, tb_who_key()), ec);
+    tb_set_have(9, tb_who_key(), 2);
+}
 void cc_tick()
 {
+    mandy_face_tick();
     look_mix::sync();  // give back the preview before a switch, a save or another wardrobe takes over
     cc_who_sync();
     fc_tick();  // Copy face: a preview left behind (another page, character or body) is given back, before the sets move
@@ -16991,6 +17017,9 @@ void cc_tick()
     // ui3: the Esc / B prompt clicked - one step of the back chain below, as the key (the loop has no branch for it)
     const bool evBack = std::any_of(evs.begin(), evs.end(), [](const CcEv& e) { return e.type == editor_input::Back; });
     for (const CcEv& e : evs) {
+        if (g_cc.page == P_FACE && (e.type == 2 || e.type == 3 || e.type == 4 || e.type == 6 || e.type == 10 || e.type == 27 || e.type == 29 ||
+                                    e.type == 30 || e.type == 32))
+            mandy_face_changed();  // Mandy: the face moved - its picture is taken again
         if (!e.matches_row(now)) {  // a rebuild can put Apply to all at the index of an unrelated button
             static int told = 0;
             if (e.type == 4 && told < 20)

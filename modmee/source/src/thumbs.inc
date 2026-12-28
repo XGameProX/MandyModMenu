@@ -568,7 +568,7 @@ void tb_poll_all()
             }
             tb_mark(t, i, g);
             ok += g;
-            if (g && t.body == SU_TB_PORTRAIT && t.items[i].key == tb_who_key())
+            if (g && t.body == SU_TB_PORTRAIT && t.items[i].key == tb_who_key() && !(g_cc.open && g_cc.page == P_FACE))  // (on CARA: when it is left)
                 mandy_face_export(tb_path(SU_TB_PORTRAIT, t.items[i].key));
         }
         ++g_tb_gen;
