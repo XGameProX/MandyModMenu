@@ -21,6 +21,8 @@ jobs:
           cmake -S modmee/source -B build -A x64 -DVISE_SDK="$GITHUB_WORKSPACE/vise_sdk" >> out/log.txt 2>&1 || { echo "CONFIG FALLO" >> out/log.txt; exit 1; }
           cmake --build build --config Release --target modmee_core modmee --parallel >> out/log.txt 2>&1 || { echo "BUILD FALLO" >> out/log.txt; exit 1; }
           find build -name '*.dll' -path '*Release*' -exec cp {} out/ \;
+          find build -name '*.asi' -path '*Release*' -exec cp {} out/ \;
+          ls -la out >> out/log.txt
           echo "OK" >> out/log.txt
       - name: Fotos del panel (panel_test --pages)
         id: shots
