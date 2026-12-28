@@ -1763,14 +1763,17 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
     const float RW = static_cast<float>(su_rail_w());
     const float x0 = 44 * s, x1 = RW - 30 * s;
     // the head: MANDY / MULTIJUGADOR / MI PERSONAJE
-    // the words in a block, MULTIJUGADOR and MI PERSONAJE centred under MANDY with a little room; the Mandy menu's picture at
-    // the right, ringed in RGB (Angel 12-28)
-    const float ps = 134 * s, px = x1 - ps - 4 * s, py = 40 * s;
-    const float mw = su_width(SF_TITLE, "MANDY"), tx = x0 + 10 * s;
-    const float hw = std::max({mw, su_width(SF_SUBTAB, "MULTIJUGADOR"), su_width(SF_SUBTAB, "MI PERSONAJE")}) + 8 * s;
-    d.text(SF_TITLE, "MANDY", tx, 46 * s, hw, 54 * s, SU_PINK, 1);
-    d.text(SF_SUBTAB, "MULTIJUGADOR", tx, 98 * s, hw, 28 * s, SU_WHITE, 1);
-    d.text(SF_SUBTAB, "MI PERSONAJE", tx, 128 * s, hw, 28 * s, SU_PINK, 1);
+    // Mandy's picture at the left, ringed in RGB; the words at the right, set flush right (Angel 12-28):
+    //        MANDY
+    // MULTIJUGADOR
+    // ------------------------
+    // CREAR O EDITAR PERSONAJE
+    const float ps = 134 * s, px = x0 + 4 * s, py = 40 * s;
+    const float tx = px + ps + 18 * s, tw = x1 - 6 * s - tx;
+    d.text(SF_TITLE, "MANDY", tx, 38 * s, tw, 54 * s, SU_PINK, 2);
+    d.text(SF_TAB, "MULTIJUGADOR", tx, 86 * s, tw, 30 * s, SU_WHITE, 2);
+    su_rgb_frame(d.rt, tx + tw * 0.25f, 128 * s, tw * 0.75f, 2 * s, 1 * s, 1 * s);
+    d.text(SF_EYEBROW, "CREAR O EDITAR PERSONAJE", tx, 140 * s, tw, 26 * s, su_a(SU_PINK, 0.95f), 2);
     if (ID2D1Bitmap* pic = su_mandy_pic(d.rt)) {
         ID2D1RoundedRectangleGeometry* g = nullptr;
         ID2D1Layer* layer = nullptr;
