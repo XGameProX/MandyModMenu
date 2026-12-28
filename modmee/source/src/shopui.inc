@@ -2232,7 +2232,7 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
         }else su_avatar(d, ap, title.empty() ? "?" : title, acx, acy, ar, s, false, v.who_key);
         d.ring(acx, acy, ar + 4 * s, custom?SU_TEAL:SU_PINK, 2 * s);
         const float tx = acx + ar + 20 * s, tw = PW - tx - 44 * s;
-        d.text(SF_EYEBROW, custom?(v.who==3?"PLAYABLE NPC":"CUSTOM CHARACTER"):"MANDY MULTIJUGADOR  \xC2\xB7  MI PERSONAJE", tx, cy0 + 12 * s, tw, 18 * s, custom?SU_TEAL:SU_PINK);
+        d.text(SF_EYEBROW, custom?(v.who==3?"PLAYABLE NPC":"CUSTOM CHARACTER"):"TU PERSONAJE", tx, cy0 + 12 * s, tw, 18 * s, custom?SU_TEAL:SU_PINK);
         d.text(SF_TITLE, su_upper(title.empty() ? "Character" : title), tx - 2 * s, cy0 + 26 * s, tw, 46 * s, SU_WHITE);
         d.text(SF_SUB, sub, tx, cy0 + 68 * s, tw, 22 * s, SU_DIM);
     }
@@ -3663,7 +3663,7 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
             }
         }
         const float cw = 330 * s, cx = W - cw - 34 * s;
-        float cy = 24 * s;
+        float cy = 110 * s;  // (under the bar of UNDO / REDO / SAVE)
         std::string me = v.base;
         if (const size_t c = me.find(": "); c != std::string::npos) me = me.substr(0, c);
         if (me.empty()) me = "Tu personaje";
