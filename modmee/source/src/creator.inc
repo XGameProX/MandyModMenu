@@ -11666,11 +11666,14 @@ void su_surprise_compose()
     g_su_reselect = true;  // the page goes to what the Surprise put on (the row chosen before would be tried on over it)
     if (options.keepLook()) wd_changed("Surprise: changed unlocked parts on this look. Undo goes back.");
     else wd_changed("Surprise: " + s.name + " with a random face, body and clothes (again for another; Undo goes back).");
+    if (g_mandy_quiet)  // Mandy: SEXO shows no message (Angel 12-28: "que no aparezca nada")
+        g_cc_note.clear(), g_mandy_quiet = false;
     logf("creator: surprise me - the whole character: look %s, size %.3f, skin tone %d %%; face, body and the clothes of %zu wardrobe kinds in one write, %.2f s after the press",
          s.name.c_str(), g_cc_size, g_cc_skin, wd_cur().kinds.size(), g_now - s.at);
     s.st = 3, s.done_at = g_now, s.calm_at = 0;
 }
 void su_surprise_tick();
+bool g_mandy_quiet = false;  // Mandy: the Surprise came from SEXO - no message
 int look_before_press();  // look_waits.inc
 void su_surprise_all()
 {
@@ -11740,7 +11743,9 @@ void mandy_sex_pick(int sex)
     (void)cc_face_people();  // (the list sets its own filter first)
     g_cc.f_sex = sex;
     g_mandy_sex = sex;
+    g_mandy_quiet = true;
     su_surprise_all();
+    g_cc_note.clear();
     logf("creator: Mandy SEXO -> %s (a random adult of the people list)", sex == 2 ? "HOMBRE" : "MUJER");
 }
 void su_surprise_tick()

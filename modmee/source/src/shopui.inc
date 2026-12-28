@@ -1741,7 +1741,8 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
             const int sx = i == 0 ? 2 : 1;
             const bool on = g_mandy_sex == sx;
             const float bx = hx0 + i * half + 4 * s;
-            d.round(bx, y + 9 * s, half - 12 * s, ih - 18 * s, (ih - 18 * s) / 2, on ? SU_PINK : su_a(SU_WHITE, 0.08f));
+            const SuCol lit = sx == 2 ? SuCol{0.31f, 0.64f, 0.95f, 1} : SU_PINK;  // HOMBRE lights blue, MUJER pink
+            d.round(bx, y + 9 * s, half - 12 * s, ih - 18 * s, (ih - 18 * s) / 2, on ? lit : su_a(SU_WHITE, 0.08f));
             d.text(SF_SUBTAB, lab[i], bx, y + 9 * s, half - 12 * s, ih - 18 * s, on ? SU_INK : SU_WHITE, 1);
             g_suh.boxes.push_back({bx, y, bx + half - 12 * s, y + ih, 20, sx});
         }
