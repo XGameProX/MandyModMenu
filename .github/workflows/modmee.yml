@@ -11,29 +11,29 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Configurar (Visual Studio, x64)
-        run: cmake -S modmee/source -B build -G "Visual Studio 17 2022" -A x64 -DVISE_SDK="${{ github.workspace }}/vise_sdk"
-      - name: Compilar modmee_core y modmee
-        run: cmake --build build --config Release --target modmee_core modmee -- /m
-      - name: Juntar resultado
+      - name: Configurar y compilar (Visual Studio, x64)
+        id: build
+        continue-on-error: true
         shell: bash
         run: |
           mkdir -p out
+          cmake --version > out/log.txt 2>&1
+          cmake -S modmee/source -B build -A x64 -DVISE_SDK="$GITHUB_WORKSPACE/vise_sdk" >> out/log.txt 2>&1 || { echo "CONFIG FALLO" >> out/log.txt; exit 1; }
+          cmake --build build --config Release --target modmee_core modmee -- /m /v:m >> out/log.txt 2>&1 || { echo "BUILD FALLO" >> out/log.txt; exit 1; }
           find build -name '*.dll' -path '*Release*' -exec cp {} out/ \;
-          ls -la out
-          echo "commit ${GITHUB_SHA}" > out/COMMIT.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: modmee-mandy
-          path: out
-      - name: Subir a la rama modmee-mandy-out
+          echo "OK" >> out/log.txt
+      - name: Subir resultado (y el log) a la rama modmee-mandy-out
+        if: always()
         shell: bash
         run: |
           cd out
+          echo "commit ${GITHUB_SHA} resultado ${{ steps.build.outcome }}" > COMMIT.txt
+          tail -c 200000 log.txt > log_tail.txt || true
+          rm -f log.txt
           git init -q
           git config user.name "mandy-build"
           git config user.email "mandy-build@users.noreply.github.com"
           git checkout -q -b modmee-mandy-out
           git add -A
-          git commit -qm "Modmee compilado de ${GITHUB_SHA}"
+          git commit -qm "Modmee de ${GITHUB_SHA}: ${{ steps.build.outcome }}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" modmee-mandy-out
