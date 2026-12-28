@@ -36,6 +36,12 @@ static int pages_test(const char* dirArg){
     std::filesystem::create_directories(root);
     g_dir=std::filesystem::temp_directory_path()/L"pages-panel";
     std::filesystem::create_directories(g_dir);
+    if (const wchar_t* lf=_wgetenv(L"MODMEE_TEST_LANG_FILE")) {  // Mandy: the pages in Spanish too (the pack Mandy writes)
+        std::error_code ec;
+        std::filesystem::copy_file(lf,g_dir/L"modmee_language.es.tsv",std::filesystem::copy_options::overwrite_existing,ec);
+        g_ui_language.load("es");
+        printf("language: es (%s)\n",ec?"pack not copied":"pack copied");
+    }
     g_cc.open=true;g_cc_who=g_who_played=PERSCHAR_LUCIA;
     g_cfg.enabled=false;g_cfg.f5_session_yield=false;g_not_offered_read=true;
     g_wd_slots_done=true;g_wd_read=std::size(wd::PIECES);g_wd_kits.resize(g_wd_read);

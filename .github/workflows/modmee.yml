@@ -33,6 +33,9 @@ jobs:
           "$exe" --pages "$GITHUB_WORKSPACE/shots" >> out/shots_log.txt 2>&1 || echo "PAGES con fallas" >> out/shots_log.txt
           mkdir -p out/fotos
           cp shots/after/*-1920.png out/fotos/ 2>/dev/null || true
+          MODMEE_TEST_LANG_FILE="$GITHUB_WORKSPACE/modmee/tests/modmee_language.es.tsv" "$exe" --pages "$GITHUB_WORKSPACE/shots_es" >> out/shots_log.txt 2>&1 || echo "PAGES ES con fallas" >> out/shots_log.txt
+          mkdir -p out/fotos_es
+          cp shots_es/after/*-1920.png out/fotos_es/ 2>/dev/null || true
           ls out/fotos | head -50 >> out/shots_log.txt
       - name: Subir resultado (y el log) a la rama modmee-mandy-out
         if: always()

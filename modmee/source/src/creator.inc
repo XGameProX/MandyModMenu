@@ -11732,6 +11732,9 @@ void su_surprise_all()
 // Mandy (Angel 12-28): "CREAR MI PERSONAJE" starts with SEXO - HOMBRE or MUJER: a random adult man or woman of the
 // people list (the adults-only check stays as it is), never Jason's or Lucia's own look, then every page edits that one.
 // The other sex than the played body plays on that person's own body (Settings > Body swap for the other sex).
+void tb_set_have(uint32_t fid, uint32_t key, int8_t h);
+uint32_t tb_who_key();
+std::wstring tb_path(uint32_t fid, uint32_t key);
 void mandy_sex_pick(int sex)
 {
     if (sex != 1 && sex != 2)
@@ -11744,6 +11747,11 @@ void mandy_sex_pick(int sex)
     g_mandy_sex = sex;
     g_mandy_quiet = true;
     su_surprise_all();
+    {   // the new person's face is photographed again (for the players list)
+        std::error_code ec;
+        std::filesystem::remove(tb_path(9, tb_who_key()), ec);
+        tb_set_have(9, tb_who_key(), 2);
+    }
     g_cc_note.clear();
     logf("creator: Mandy SEXO -> %s (a random adult of the people list)", sex == 2 ? "HOMBRE" : "MUJER");
 }
@@ -17159,8 +17167,14 @@ void cc_tick()
             if (g_pe.on && e.a == g_pe.session) {
                 su_prev_back("apply NPC edits");
                 pe_apply_all(e.a);
-            } else if (!g_pe.on && !e.a && !g_npc_browse)
+            } else if (!g_pe.on && !e.a && !g_npc_browse) {
                 cc_slot_new();
+                if (g_mandy_sex) {  // Mandy: GUARDAR takes the face again for the players list
+                    std::error_code ec;
+                    std::filesystem::remove(tb_path(9, tb_who_key()), ec);
+                    tb_set_have(9, tb_who_key(), 2);
+                }
+            }
         } else if (e.type == 25) {  // shop-ui (12-10): SURPRISE ME clicked - a whole random character
             if (!g_pe.on && !g_cc.cmp)
                 su_surprise_all();

@@ -454,6 +454,60 @@ void tb_mark(const TbTicket& t, size_t i, bool ok)
         tb_set_have(t.body, k, ok ? 1 : 3);
     (ok ? g_tb_taken : g_tb_failed)++;
 }
+// Mandy (Angel 12-28): the face of a created character for the players list of MANDY MULTIJUGADOR - its portrait, 48 x 48
+// RGBA in %LOCALAPPDATA%\MandyModMenu\mi_cara.rgba; Mandy sends it to the partner. Only once a character was created
+// (SEXO chosen), or while a face from before is there (the chooser's "Jugar con Jason o Lucia" takes it away).
+extern int g_mandy_sex;
+std::wstring mandy_face_file()
+{
+    wchar_t home[512] = {};
+    const DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", home, 512);
+    return n && n < 400 ? std::wstring(home) + L"\\MandyModMenu\\mi_cara.rgba" : std::wstring();
+}
+void mandy_face_export(const std::wstring& png)
+{
+    const std::wstring out = mandy_face_file();
+    if (out.empty() || (!g_mandy_sex && GetFileAttributesW(out.c_str()) == INVALID_FILE_ATTRIBUTES))
+        return;
+    constexpr UINT S = 48;
+    const HRESULT co = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    IWICImagingFactory* wf = nullptr;
+    IWICBitmapDecoder* dec = nullptr;
+    IWICBitmapFrameDecode* fr = nullptr;
+    IWICBitmapClipper* clip = nullptr;
+    IWICBitmapScaler* sc = nullptr;
+    IWICFormatConverter* cv = nullptr;
+    UINT w = 0, h = 0;
+    std::vector<uint8_t> px(S * S * 4);
+    bool ok = false;
+    if (SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&wf))) &&
+        SUCCEEDED(wf->CreateDecoderFromFilename(png.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &dec)) &&
+        SUCCEEDED(dec->GetFrame(0, &fr)) && SUCCEEDED(fr->GetSize(&w, &h)) && w >= 16 && h >= 16) {
+        // the face: the middle of the portrait (a little above the middle, where the head is)
+        const UINT side = std::min(w, h) * 78 / 100;
+        const WICRect r{static_cast<INT>((w - side) / 2), static_cast<INT>((h - side) * 35 / 100), static_cast<INT>(side), static_cast<INT>(side)};
+        ok = SUCCEEDED(wf->CreateBitmapClipper(&clip)) && SUCCEEDED(clip->Initialize(fr, &r)) && SUCCEEDED(wf->CreateBitmapScaler(&sc)) &&
+             SUCCEEDED(sc->Initialize(clip, S, S, WICBitmapInterpolationModeHighQualityCubic)) && SUCCEEDED(wf->CreateFormatConverter(&cv)) &&
+             SUCCEEDED(cv->Initialize(sc, GUID_WICPixelFormat32bppRGBA, WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom)) &&
+             SUCCEEDED(cv->CopyPixels(nullptr, S * 4, static_cast<UINT>(px.size()), px.data()));
+    }
+    for (IUnknown* u : {static_cast<IUnknown*>(cv), static_cast<IUnknown*>(sc), static_cast<IUnknown*>(clip), static_cast<IUnknown*>(fr),
+                        static_cast<IUnknown*>(dec), static_cast<IUnknown*>(wf)})
+        if (u) u->Release();
+    if (SUCCEEDED(co))
+        CoUninitialize();
+    if (!ok)
+        return;
+    for (size_t i = 3; i < px.size(); i += 4)
+        px[i] = 255;
+    const std::wstring tmp = out + L".tmp";
+    if (FILE* f = _wfopen(tmp.c_str(), L"wb")) {
+        const bool all = fwrite(px.data(), 1, px.size(), f) == px.size();
+        fclose(f);
+        if (all && MoveFileExW(tmp.c_str(), out.c_str(), MOVEFILE_REPLACE_EXISTING))
+            logf("Mandy: the face of the character for the players list (%ux%u portrait -> 48 x 48)", w, h);
+    }
+}
 void tb_poll_all()
 {
     for (TbTicket& t : g_tb_tix) {
@@ -514,6 +568,8 @@ void tb_poll_all()
             }
             tb_mark(t, i, g);
             ok += g;
+            if (g && t.body == SU_TB_PORTRAIT && t.items[i].key == tb_who_key())
+                mandy_face_export(tb_path(SU_TB_PORTRAIT, t.items[i].key));
         }
         ++g_tb_gen;
         logf("ui2 B2: picture ask %u%s - %d of %zu written (frame after %.0f ms, all in %.0f ms; %s)%s", t.id, t.group ? (" (group " + std::to_string(t.group) + ")").c_str() : "",
