@@ -39,7 +39,8 @@ static int pages_test(const char* dirArg){
     if (const wchar_t* lf=_wgetenv(L"MODMEE_TEST_LANG_FILE")) {  // Mandy: the pages in Spanish too (the pack Mandy writes)
         std::error_code ec;
         std::filesystem::copy_file(lf,g_dir/L"modmee_language.es.tsv",std::filesystem::copy_options::overwrite_existing,ec);
-        g_ui_language.load("es");
+        g_cfg.language="es";g_cfg.language_seen=true;  // (cc_build reads the language as modmee.ini names it)
+        g_ui_language.scan();g_ui_language.load("es");
         printf("language: es (%s)\n",ec?"pack not copied":"pack copied");
     }
     g_cc.open=true;g_cc_who=g_who_played=PERSCHAR_LUCIA;
