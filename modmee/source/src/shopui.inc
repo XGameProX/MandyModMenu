@@ -2424,10 +2424,13 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
         const auto* selected=v.sel>=0&&v.sel<int(v.rows.size())?&v.rows[v.sel]:nullptr;
         const float top=L.top+g_sua.bar_y-dsc;
         if(selected && selected->kind==8 && selected->pic==81)
-            d.round(LX0,top+3*s,LW,g_sua.bar_h-6*s,10*s,su_a(SU_WHITE,.97f));
+            d.round(LX0,top+3*s,LW,g_sua.bar_h-6*s,10*s,SU_PINK);
         else if(selected && selected->kind==0 && selected->pic==82)
-            d.round(LX0,top,LW,g_sua.bar_h,9*s,SU_WHITE);
-        else d.rect(LX0,top,LW,g_sua.bar_h,su_a(SU_WHITE,.97f));
+            d.round(LX0,top,LW,g_sua.bar_h,9*s,SU_PINK);
+        else {  // Mandy: the chosen row in the Mandy's pink, ringed in RGB
+            d.round(LX0,top+1*s,LW,g_sua.bar_h-2*s,8*s,SU_PINK);
+            su_rgb_frame(rt,LX0,top+1*s,LW,g_sua.bar_h-2*s,8*s,2*s);
+        }
     }
     int x0i = 0, x1i = 0;
     cc_track(L, x0i, x1i);
