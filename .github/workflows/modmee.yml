@@ -1,0 +1,39 @@
+name: Compilar Modmee (Mandy)
+on:
+  push:
+    branches: [modmee-mandy]
+    paths: ['modmee/**', 'vise_sdk/**', '.github/workflows/modmee.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar (Visual Studio, x64)
+        run: cmake -S modmee/source -B build -G "Visual Studio 17 2022" -A x64 -DVISE_SDK="${{ github.workspace }}/vise_sdk"
+      - name: Compilar modmee_core y modmee
+        run: cmake --build build --config Release --target modmee_core modmee -- /m
+      - name: Juntar resultado
+        shell: bash
+        run: |
+          mkdir -p out
+          find build -name '*.dll' -path '*Release*' -exec cp {} out/ \;
+          ls -la out
+          echo "commit ${GITHUB_SHA}" > out/COMMIT.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modmee-mandy
+          path: out
+      - name: Subir a la rama modmee-mandy-out
+        shell: bash
+        run: |
+          cd out
+          git init -q
+          git config user.name "mandy-build"
+          git config user.email "mandy-build@users.noreply.github.com"
+          git checkout -q -b modmee-mandy-out
+          git add -A
+          git commit -qm "Modmee compilado de ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" modmee-mandy-out
