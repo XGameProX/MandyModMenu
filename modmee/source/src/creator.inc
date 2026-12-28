@@ -11673,7 +11673,6 @@ void su_surprise_compose()
     s.st = 3, s.done_at = g_now, s.calm_at = 0;
 }
 void su_surprise_tick();
-bool g_mandy_quiet = false;  // Mandy: the Surprise came from SEXO - no message
 int look_before_press();  // look_waits.inc
 void su_surprise_all()
 {

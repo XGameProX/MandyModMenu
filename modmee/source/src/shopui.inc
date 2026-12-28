@@ -1703,6 +1703,7 @@ std::string su_mandy_name(const std::string& raw)
 }
 int g_mandy_sex = 0;  // Mandy: SEXO chosen - 2 HOMBRE, 1 MUJER, 0 not yet (creator.inc: mandy_sex_pick)
 void mandy_sex_pick(int sex);
+bool g_mandy_quiet = false;  // Mandy: the Surprise came from SEXO - no message
 // Mandy: what each option holds, under its name in the list
 std::string su_mandy_hint(const std::string& raw)
 {
