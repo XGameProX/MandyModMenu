@@ -686,8 +686,9 @@ bool su_target(int W, int H)
 struct SuCol {
     float r, g, b, a;
 };
-constexpr SuCol SU_WHITE{1, 1, 1, 1}, SU_INK{0.06f, 0.065f, 0.08f, 1}, SU_DIM{1, 1, 1, 0.56f}, SU_FAINT{1, 1, 1, 0.32f}, SU_GOLD{1.f, 0.80f, 0.26f, 1},
-                 SU_GOLD_INK{0.62f, 0.42f, 0.02f, 1}, SU_LINE{1, 1, 1, 0.085f}, SU_PINK{1.f, 0.42f, 0.60f, 1}, SU_TEAL{0.36f, 0.93f, 0.80f, 1};
+// Mandy Multijugador (2026-12-28): the Mandy's colours - deep indigo, its pink, a lilac - in place of Modmee's gold and teal.
+constexpr SuCol SU_WHITE{1, 1, 1, 1}, SU_INK{0.07f, 0.063f, 0.17f, 1}, SU_DIM{1, 1, 1, 0.56f}, SU_FAINT{1, 1, 1, 0.32f}, SU_GOLD{1.f, 0.47f, 0.86f, 1},
+                 SU_GOLD_INK{0.42f, 0.07f, 0.36f, 1}, SU_LINE{1, 1, 1, 0.085f}, SU_PINK{1.f, 0.47f, 0.86f, 1}, SU_TEAL{0.62f, 0.56f, 1.f, 1};
 inline SuCol su_a(SuCol c, float a) { return {c.r, c.g, c.b, c.a * a}; }
 // #74: a see-through colour in a gradient. Wine's Direct2D does not multiply it by its see-through-ness as Windows' does: the faint
 // glow behind the loading cover came out as a pink wall over the whole view. There it gets the colour as it has to come out.
@@ -750,6 +751,30 @@ struct SuDraw {
         rt->DrawText(s, static_cast<UINT32>(wcslen(s)), g_su.fmt[f], D2D1::RectF(x, y, x + w, y + h), b(c));
     }
 };
+// Mandy Multijugador: an RGB line round a rounded box, as the Mandy's own menus have; the colours turn with the clock (as far
+// as the panel is painted again).
+void su_rgb_frame(ID2D1RenderTarget* rt, float x, float y, float w, float h, float r, float th)
+{
+    const float t = float(GetTickCount64() % 6000) / 6000.f * 6.2831853f;
+    D2D1_GRADIENT_STOP gs[7];
+    for (int i = 0; i < 7; ++i) {
+        const float hh = float(i) / 6.f * 6.f;
+        const float c = 1.f, xx = 1.f - std::fabs(std::fmod(hh, 2.f) - 1.f);
+        float rr = 0, gg = 0, bb = 0;
+        switch (int(hh) % 6) { case 0: rr = c, gg = xx; break; case 1: rr = xx, gg = c; break; case 2: gg = c, bb = xx; break;
+                               case 3: gg = xx, bb = c; break; case 4: rr = xx, bb = c; break; default: rr = c, bb = xx; }
+        gs[i] = {float(i) / 6.f, D2D1::ColorF(rr, gg, bb, 1.f)};
+    }
+    ID2D1GradientStopCollection* st = nullptr;
+    ID2D1LinearGradientBrush* gb = nullptr;
+    const float cx = x + w / 2, cy = y + h / 2, R = std::max(w, h) / 2;
+    if (SUCCEEDED(rt->CreateGradientStopCollection(gs, 7, &st)) &&
+        SUCCEEDED(rt->CreateLinearGradientBrush(D2D1::LinearGradientBrushProperties(D2D1::Point2F(cx - std::cos(t) * R, cy - std::sin(t) * R),
+                                                                                    D2D1::Point2F(cx + std::cos(t) * R, cy + std::sin(t) * R)), st, &gb)))
+        rt->DrawRoundedRectangle(D2D1::RoundedRect(D2D1::RectF(x + th / 2, y + th / 2, x + w - th / 2, y + h - th / 2), r, r), gb, th);
+    su_rel(gb);
+    su_rel(st);
+}
 float su_width(SuFont f, const std::string& s, bool translate=true)
 {
     if (s.empty() || !g_su.fmt[f])
@@ -1663,7 +1688,7 @@ const wchar_t* su_tab_glyph(const std::string& raw)
 void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, float H)
 {
     const float RW = static_cast<float>(su_rail_w());
-    d.rect(0, 0, RW, H, {0.022f, 0.025f, 0.034f, 1});
+    d.rect(0, 0, RW, H, {0.04f, 0.035f, 0.11f, 1});  // Mandy: indigo
     d.rect(RW - 1, 0, 1, H, su_a(SU_WHITE, 0.06f));
     std::vector<int> tops;
     for (int i = 0; i < static_cast<int>(v.tabs.size()); ++i)
@@ -1691,8 +1716,8 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
         for (int j = t + 1; j < static_cast<int>(v.tabs.size()) && su_is_sub(v.tabs[j]); ++j)
             chg = chg || (j < static_cast<int>(v.tab_changed.size()) && v.tab_changed[j]);
         if (on) {
-            d.round(9 * s, y + 3 * s, RW - 18 * s, ch - 6 * s, 12 * s, SU_WHITE);
-            d.round(0, y + ch * 0.22f, 4 * s, ch * 0.56f, 2 * s, SU_PINK);
+            d.round(9 * s, y + 3 * s, RW - 18 * s, ch - 6 * s, 12 * s, SU_PINK);  // Mandy: the chosen category in pink, ringed in RGB
+            su_rgb_frame(d.rt, 7 * s, y + 1 * s, RW - 14 * s, ch - 2 * s, 13 * s, 2 * s);
         } else if (hov)
             d.round(9 * s, y + 3 * s, RW - 18 * s, ch - 6 * s, 12 * s, su_a(SU_WHITE, 0.09f));
         if(su_tab_name(v.tabs[t],false)=="Models"){
@@ -2140,8 +2165,8 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
     {
         ID2D1LinearGradientBrush* gb = nullptr;
         ID2D1GradientStopCollection* st = nullptr;
-        const D2D1_GRADIENT_STOP gs[3] = {{0.f, D2D1::ColorF(0.035f, 0.04f, 0.055f, 1.f)}, {0.78f, D2D1::ColorF(0.05f, 0.055f, 0.075f, 1.f)},
-                                          {1.f, D2D1::ColorF(0.06f, 0.065f, 0.085f, 1.f)}};
+        const D2D1_GRADIENT_STOP gs[3] = {{0.f, D2D1::ColorF(0.055f, 0.048f, 0.14f, 1.f)}, {0.78f, D2D1::ColorF(0.07f, 0.063f, 0.17f, 1.f)},
+                                          {1.f, D2D1::ColorF(0.085f, 0.075f, 0.20f, 1.f)}};  // Mandy: deep indigo
         if (SUCCEEDED(rt->CreateGradientStopCollection(gs, 3, &st)) &&
             SUCCEEDED(rt->CreateLinearGradientBrush(D2D1::LinearGradientBrushProperties(D2D1::Point2F(0, 0), D2D1::Point2F(PW, 0)), st, &gb)))
             rt->FillRectangle(D2D1::RectF(0, 0, PW, static_cast<float>(H)), gb);
@@ -2153,7 +2178,7 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
             rt->FillRectangle(D2D1::RectF(PW, 0, PW + 26 * s, static_cast<float>(H)), gb);
         su_rel(gb);
         su_rel(st);
-        d.rect(PW - 1, 0, 1, static_cast<float>(H), su_a(SU_WHITE, 0.07f));
+        su_rgb_frame(rt, -4 * s, 0, PW + 4 * s, static_cast<float>(H), 0, 3 * s);  // Mandy: the panel's RGB edge
     }
 
     // the head: "MODMEE", whose look it is (big), what is on them
@@ -2187,7 +2212,8 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
         }
     }else{  // ui1 snap 2b: the character card - a portrait, whose look it is (big), what is on them
         const float cy0 = 16 * s, chh = 96 * s;
-        d.round(X0 - 10 * s, cy0, PW - X0 - 24 * s, chh, 14 * s, su_a(SU_WHITE, 0.045f));
+        d.round(X0 - 10 * s, cy0, PW - X0 - 24 * s, chh, 14 * s, su_a(SU_WHITE, 0.055f));
+        su_rgb_frame(rt, X0 - 10 * s, cy0, PW - X0 - 24 * s, chh, 14 * s, 2 * s);  // Mandy
         const float ar = 34 * s, acx = X0 + 8 * s + ar, acy = cy0 + chh / 2;
         const int ap = v.who == 1 ? 0 : v.who == 2 ? 1 : v.who == 3 ? (v.npc.empty() ? 2 : 4) : 2;
         const bool custom=v.model_edit;
@@ -2197,7 +2223,7 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
         }else su_avatar(d, ap, title.empty() ? "?" : title, acx, acy, ar, s, false, v.who_key);
         d.ring(acx, acy, ar + 4 * s, custom?SU_TEAL:SU_PINK, 2 * s);
         const float tx = acx + ar + 20 * s, tw = PW - tx - 44 * s;
-        d.text(SF_EYEBROW, custom?(v.who==3?"PLAYABLE NPC":"CUSTOM CHARACTER"):"MODMEE  \xC2\xB7  CHARACTER", tx, cy0 + 12 * s, tw, 18 * s, custom?SU_TEAL:SU_PINK);
+        d.text(SF_EYEBROW, custom?(v.who==3?"PLAYABLE NPC":"CUSTOM CHARACTER"):"MANDY MULTIJUGADOR  \xC2\xB7  MI PERSONAJE", tx, cy0 + 12 * s, tw, 18 * s, custom?SU_TEAL:SU_PINK);
         d.text(SF_TITLE, su_upper(title.empty() ? "Character" : title), tx - 2 * s, cy0 + 26 * s, tw, 46 * s, SU_WHITE);
         d.text(SF_SUB, sub, tx, cy0 + 68 * s, tw, 22 * s, SU_DIM);
     }
