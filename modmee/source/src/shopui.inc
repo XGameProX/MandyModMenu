@@ -50,14 +50,14 @@ bool su_group_has_subs(const CcView& v, int g)
 }
 // subs: the chosen category has parts (a second strip). The game thread's camera calls cc_lay() (no parts: it only
 // wants hx0 / hx1, which do not depend on them) and must never read the panel's view; the panel thread uses su_lay().
-int su_rail_w() { return cc_px(600); }  // Mandy: a list of named options (was a rail of icons)  // ui1 snap 2b: the categories' rail (the panel's left edge)
+int su_rail_w() { return cc_px(540); }  // Mandy: a list of named options (was a rail of icons)  // ui1 snap 2b: the categories' rail (the panel's left edge)
 CcLay su_lay_of(bool subs, bool chips = false, bool both = false)
 {
     CcLay L{};
     const int W = std::max(1, g_ccw.W), H = std::max(1, g_ccw.H);
     // ui1 snap 2b: wider, for a grid of picture cards; the categories are a rail of
     // icons down the left edge, so the parts' strip and the list move up into the old strip's place
-    L.pw = std::min(cc_px(1100), W * 62 / 100);  // Mandy: room for the list of options
+    L.pw = std::min(cc_px(1040), W * 58 / 100);  // Mandy: room for the list of options
     L.head = cc_px(132);
     L.tab_y = cc_px(124);
     L.subs = subs;
@@ -81,7 +81,7 @@ CcLay su_lay_of(bool subs, bool chips = false, bool both = false)
     L.tabw = L.pw;  // (old name: the left part that is not the game's picture)
     L.tabh = cc_px(34);
     L.hx0 = L.pw;
-    L.hx1 = std::max(L.pw + cc_px(200), W - cc_px(500));  // Mandy: the cards at the right keep their own column
+    L.hx1 = std::max(L.pw + cc_px(200), W - cc_px(380));  // Mandy: the cards at the right keep their own column
     return L;
 }
 CcLay cc_lay() { return su_lay_of(false); }
@@ -1722,7 +1722,7 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
 {
     (void)now_tab;
     const float RW = static_cast<float>(su_rail_w());
-    const float x0 = 66 * s, x1 = RW - 44 * s;
+    const float x0 = 44 * s, x1 = RW - 30 * s;
     // the head: MANDY / MULTIJUGADOR / MI PERSONAJE
     d.text(SF_TITLE, "MANDY", x0 + 6 * s, 58 * s, x1 - x0, 54 * s, SU_PINK);
     d.text(SF_SUBTAB, "MULTIJUGADOR", x0 + 8 * s, 112 * s, x1 - x0, 28 * s, SU_WHITE);
@@ -1732,7 +1732,7 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
     const bool pad = su_pad(v);
     const float by = H - 150 * s, bh = 52 * s;  // GUARDAR / AL AZAR, then the keys
     {   // SEXO: HOMBRE / MUJER - the first line (a random man or woman; the pad's X switches)
-        const float y = 196 * s, ih = 58 * s, half = (x1 - x0 - 150 * s) / 2, hx0 = x0 + 150 * s;
+        const float y = 196 * s, ih = 58 * s, half = (x1 - x0 - 130 * s) / 2, hx0 = x0 + 130 * s;
         d.round(x0, y, x1 - x0, ih, 10 * s, su_a(SU_PINK, 0.10f));
         su_rgb_frame(d.rt, x0, y, x1 - x0, ih, 10 * s, 2 * s);
         d.text(SF_ROW_B, "Sexo", x0 + 22 * s, y, 120 * s, ih, SU_WHITE);
@@ -2214,10 +2214,10 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
     // Mandy: two cards - the list of options (left) and the chosen option's settings (middle)
     {
         const float RW = static_cast<float>(su_rail_w()), HH = static_cast<float>(H);
-        d.round(36 * s, 40 * s, RW - 50 * s, HH - 64 * s, 22 * s, {0.055f, 0.048f, 0.14f, 0.97f});
-        su_rgb_frame(rt, 36 * s, 40 * s, RW - 50 * s, HH - 64 * s, 22 * s, 3 * s);
-        d.round(RW, 40 * s, PW - RW - 14 * s, HH - 64 * s, 22 * s, {0.065f, 0.058f, 0.16f, 0.97f});
-        su_rgb_frame(rt, RW, 40 * s, PW - RW - 14 * s, HH - 64 * s, 22 * s, 3 * s);
+        d.round(20 * s, 24 * s, RW - 28 * s, HH - 48 * s, 20 * s, {0.055f, 0.048f, 0.14f, 0.97f});
+        su_rgb_frame(rt, 20 * s, 24 * s, RW - 28 * s, HH - 48 * s, 20 * s, 3 * s);
+        d.round(RW - 2 * s, 24 * s, PW - RW - 10 * s, HH - 48 * s, 20 * s, {0.065f, 0.058f, 0.16f, 0.97f});
+        su_rgb_frame(rt, RW - 2 * s, 24 * s, PW - RW - 10 * s, HH - 48 * s, 20 * s, 3 * s);
     }
 
     // the head: "MODMEE", whose look it is (big), what is on them
@@ -3725,14 +3725,14 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
         d.text(SF_TITLE, su_upper(me), mx0, 100 * s, mx1 - mx0, 52 * s, SU_PINK, 1, false);
         d.text(SF_SUB, "Tu personaje (vista previa)", mx0, 152 * s, mx1 - mx0, 28 * s, su_a(SU_WHITE, 0.75f), 1);
         // the cards
-        const float cw = 460 * s, cx = W - cw - 40 * s;
-        const float c1y = 110 * s, c1h = (H - 150 * s - c1y) / 2, c2y = c1y + c1h + 26 * s, c2h = c1h;
+        const float cw = 340 * s, cx = W - cw - 24 * s;
+        const float c1y = 104 * s, c1h = 330 * s, c2y = c1y + c1h + 18 * s, c2h = 290 * s;
         d.round(cx, c1y, cw, c1h, 18 * s, {0.055f, 0.048f, 0.14f, 0.95f});
         su_rgb_frame(rt, cx, c1y, cw, c1h, 18 * s, 3 * s);
-        d.text(SF_SUBTAB, "AS\xC3\x8D TE VER\xC3\x81N LOS DEM\xC3\x81S", cx + 28 * s, c1y + 22 * s, cw - 56 * s, 28 * s, SU_PINK);
-        d.text(SF_NOTE, "Tu cuerpo, cara, pelo y ropa en su juego", cx + 28 * s, c1y + 52 * s, cw - 56 * s, 22 * s, SU_DIM);
-        const float p1y = c1y + 82 * s, p1h = c1h - 82 * s - 56 * s;
-        d.round(cx + 28 * s, p1y, cw - 56 * s, p1h, 12 * s, {0.13f, 0.13f, 0.28f, 1});
+        d.text(SF_SUBTAB, "AS\xC3\x8D TE VER\xC3\x81N LOS DEM\xC3\x81S", cx + 20 * s, c1y + 22 * s, cw - 40 * s, 28 * s, SU_PINK);
+        d.text(SF_NOTE, "Tu cuerpo, cara, pelo y ropa en su juego", cx + 20 * s, c1y + 52 * s, cw - 40 * s, 22 * s, SU_DIM);
+        const float p1y = c1y + 78 * s, p1h = c1h - 78 * s - 48 * s;
+        d.round(cx + 20 * s, p1y, cw - 40 * s, p1h, 12 * s, {0.13f, 0.13f, 0.28f, 1});
         figure(cx + cw / 2, p1y + 14 * s, p1h - 28 * s, SU_PINK);
         const bool in_session = players.size() > 1;
         d.dot(cx + 38 * s, c1y + c1h - 28 * s, 8 * s, in_session ? SuCol{1.f, 0.8f, 0.2f, 1} : SU_FAINT);
@@ -3740,10 +3740,10 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
                in_session ? SuCol{1.f, 0.8f, 0.2f, 1} : SU_DIM);
         d.round(cx, c2y, cw, c2h, 18 * s, {0.055f, 0.048f, 0.14f, 0.95f});
         su_rgb_frame(rt, cx, c2y, cw, c2h, 18 * s, 3 * s);
-        d.text(SF_SUBTAB, "JUGADORES EN TU SESI\xC3\x93N", cx + 28 * s, c2y + 22 * s, cw - 56 * s, 28 * s, SU_TEAL);
-        d.text(SF_NOTE, "As\xC3\xAD los ves t\xC3\xBA en tu juego", cx + 28 * s, c2y + 52 * s, cw - 56 * s, 22 * s, SU_DIM);
-        const float p2y = c2y + 82 * s, p2h = c2h - 82 * s - 56 * s;
-        d.round(cx + 28 * s, p2y, cw - 56 * s, p2h, 12 * s, {0.13f, 0.13f, 0.28f, 1});
+        d.text(SF_SUBTAB, "JUGADORES EN TU SESI\xC3\x93N", cx + 20 * s, c2y + 22 * s, cw - 40 * s, 28 * s, SU_TEAL);
+        d.text(SF_NOTE, "As\xC3\xAD los ves t\xC3\xBA en tu juego", cx + 20 * s, c2y + 52 * s, cw - 40 * s, 22 * s, SU_DIM);
+        const float p2y = c2y + 78 * s, p2h = c2h - 78 * s - 48 * s;
+        d.round(cx + 20 * s, p2y, cw - 40 * s, p2h, 12 * s, {0.13f, 0.13f, 0.28f, 1});
         // the others (line 0 is you)
         std::vector<std::pair<std::string, std::string>> others;
         for (size_t i = 1; i < players.size(); ++i) {
@@ -3751,12 +3751,12 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
             others.push_back({players[i].substr(0, tab), tab == std::string::npos ? std::string() : players[i].substr(tab + 1)});
         }
         if (others.empty()) {
-            d.text(SF_SUB, "Solo t\xC3\xBA por ahora", cx + 28 * s, p2y, cw - 56 * s, p2h - 30 * s, SU_DIM, 1);
-            d.text(SF_NOTE, "Invita a un amigo desde F1", cx + 28 * s, p2y + p2h / 2 + 4 * s, cw - 56 * s, 26 * s, SU_FAINT, 1);
+            d.text(SF_SUB, "Solo t\xC3\xBA por ahora", cx + 20 * s, p2y, cw - 40 * s, p2h - 30 * s, SU_DIM, 1);
+            d.text(SF_NOTE, "Invita a un amigo desde F1", cx + 20 * s, p2y + p2h / 2 + 4 * s, cw - 40 * s, 26 * s, SU_FAINT, 1);
         } else {
             const int n = std::min<int>(3, static_cast<int>(others.size()));
             for (int i = 0; i < n; ++i)
-                figure(cx + 28 * s + (cw - 56 * s) * (i + 0.5f) / n, p2y + 14 * s, p2h - 28 * s, {0.24f, 0.6f, 0.95f, 1});
+                figure(cx + 20 * s + (cw - 40 * s) * (i + 0.5f) / n, p2y + 14 * s, p2h - 28 * s, {0.24f, 0.6f, 0.95f, 1});
             std::string names;
             for (const auto& o : others) names += (names.empty() ? "" : ", ") + o.first;
             d.dot(cx + 38 * s, c2y + c2h - 28 * s, 8 * s, {0.3f, 0.85f, 0.45f, 1});
