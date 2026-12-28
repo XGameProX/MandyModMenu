@@ -50,14 +50,14 @@ bool su_group_has_subs(const CcView& v, int g)
 }
 // subs: the chosen category has parts (a second strip). The game thread's camera calls cc_lay() (no parts: it only
 // wants hx0 / hx1, which do not depend on them) and must never read the panel's view; the panel thread uses su_lay().
-int su_rail_w() { return cc_px(272); }  // Mandy: a list of named options (was a rail of icons)  // ui1 snap 2b: the categories' rail (the panel's left edge)
+int su_rail_w() { return cc_px(600); }  // Mandy: a list of named options (was a rail of icons)  // ui1 snap 2b: the categories' rail (the panel's left edge)
 CcLay su_lay_of(bool subs, bool chips = false, bool both = false)
 {
     CcLay L{};
     const int W = std::max(1, g_ccw.W), H = std::max(1, g_ccw.H);
     // ui1 snap 2b: wider, for a grid of picture cards; the categories are a rail of
     // icons down the left edge, so the parts' strip and the list move up into the old strip's place
-    L.pw = std::clamp(W * 50 / 100, cc_px(840), cc_px(1080));  // Mandy: room for the list of options
+    L.pw = std::min(cc_px(1100), W * 62 / 100);  // Mandy: room for the list of options
     L.head = cc_px(132);
     L.tab_y = cc_px(124);
     L.subs = subs;
@@ -81,7 +81,7 @@ CcLay su_lay_of(bool subs, bool chips = false, bool both = false)
     L.tabw = L.pw;  // (old name: the left part that is not the game's picture)
     L.tabh = cc_px(34);
     L.hx0 = L.pw;
-    L.hx1 = W;
+    L.hx1 = std::max(L.pw + cc_px(200), W - cc_px(500));  // Mandy: the cards at the right keep their own column
     return L;
 }
 CcLay cc_lay() { return su_lay_of(false); }
@@ -1701,51 +1701,74 @@ std::string su_mandy_name(const std::string& raw)
             return p.second;
     return t;
 }
+// Mandy: what each option holds, under its name in the list
+std::string su_mandy_hint(const std::string& raw)
+{
+    const std::string t = su_tab_name(raw, false);
+    static const std::pair<const char*, const char*> H[] = {
+        {"Character", "Elegir a qui\xC3\xA9n"}, {"Someone's look", "De otra persona"}, {"Saved characters", "Tus guardados"},
+        {"Face", "Forma, ojos, nariz, boca"}, {"Body", "Tama\xC3\xB1o y tono de piel"}, {"Fit, naked and motion", "Ajuste y caminado"},
+        {"Hair and beard", "Corte, barba, colores"}, {"Makeup and nails", "Maquillaje y u\xC3\xB1" "as"}, {"Tattoos", "Tus tatuajes"},
+        {"Clothes", "Playeras, pantalones..."}, {"Jewellery and accessories", "Lentes, gorras, joyas"}, {"Outfits", "Conjuntos completos"},
+        {"Models", "Personajes importados"}, {"Settings", "Opciones del editor"}};
+    for (const auto& p : H)
+        if (t == p.first)
+            return p.second;
+    return std::string();
+}
 void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, float H)
 {
     (void)now_tab;
     const float RW = static_cast<float>(su_rail_w());
-    d.rect(0, 0, RW, H, {0.04f, 0.035f, 0.11f, 1});  // Mandy: indigo
-    d.rect(RW - 1, 0, 1, H, su_a(SU_WHITE, 0.06f));
-    // the Mandy's head: MANDY / MULTIJUGADOR / MI PERSONAJE
-    const float hx = 26 * s;
-    d.text(SF_TITLE, "MANDY", hx, 18 * s, RW - 2 * hx, 50 * s, SU_PINK);
-    d.text(SF_EYEBROW, "MULTIJUGADOR", hx + 2 * s, 66 * s, RW - 2 * hx, 20 * s, SU_WHITE);
-    d.text(SF_SUBTAB, "MI PERSONAJE", hx + 2 * s, 90 * s, RW - 2 * hx, 26 * s, SU_PINK);
-    su_rgb_frame(d.rt, hx, 122 * s, RW - 2 * hx, 3 * s, 1.5f * s, 1.5f * s);
+    const float x0 = 66 * s, x1 = RW - 44 * s;
+    // the head: MANDY / MULTIJUGADOR / MI PERSONAJE
+    d.text(SF_TITLE, "MANDY", x0 + 6 * s, 58 * s, x1 - x0, 54 * s, SU_PINK);
+    d.text(SF_SUBTAB, "MULTIJUGADOR", x0 + 8 * s, 112 * s, x1 - x0, 28 * s, SU_WHITE);
+    d.text(SF_SUBTAB, "MI PERSONAJE", x0 + 8 * s, 140 * s, x1 - x0, 28 * s, SU_PINK);
+    su_rgb_frame(d.rt, x0 + 8 * s, 178 * s, x1 - x0 - 16 * s, 3 * s, 1.5f * s, 1.5f * s);
     const int nt = static_cast<int>(v.tabs.size());
-    if (!nt)
-        return;
-    const float bh = 46 * s;  // GUARDAR and AL AZAR at the foot
-    const float y0 = 140 * s, room = H - y0 - 2 * bh - 46 * s, ch = std::min(52 * s, room / nt);
-    for (int t = 0; t < nt; ++t) {
-        const float y = y0 + t * ch;
-        const bool on = t == v.tab, hov = w.hover_tab == t && !on;
-        const bool chg = t < static_cast<int>(v.tab_changed.size()) && v.tab_changed[t];
-        if (on) {
-            d.round(14 * s, y + 3 * s, RW - 28 * s, ch - 6 * s, 9 * s, SU_PINK);  // the chosen one: pink, ringed in RGB
-            su_rgb_frame(d.rt, 12 * s, y + 1 * s, RW - 24 * s, ch - 2 * s, 10 * s, 2 * s);
-        } else if (hov)
-            d.round(14 * s, y + 3 * s, RW - 28 * s, ch - 6 * s, 9 * s, su_a(SU_WHITE, 0.09f));
-        d.text(SF_ROW, su_mandy_name(v.tabs[t]), 30 * s, y, RW - 70 * s, ch, on ? SU_INK : su_a(SU_WHITE, hov ? 1.f : 0.86f));
-        d.text(SF_ROW, "\xE2\x80\xBA", RW - 46 * s, y, 20 * s, ch, on ? SU_INK : su_a(SU_WHITE, 0.35f), 1);
-        if (chg)
-            d.dot(RW - 52 * s, y + ch / 2, 3.5f * s, on ? SU_INK : SU_PINK);
-        g_suh.boxes.push_back({0, y, RW, y + ch, 1, t});
+    const bool pad = su_pad(v);
+    const float by = H - 150 * s, bh = 52 * s;  // GUARDAR / AL AZAR, then the keys
+    if (nt) {
+        const float y0 = 196 * s, ch = std::min(58 * s, (by - 12 * s - y0) / nt);
+        for (int t = 0; t < nt; ++t) {
+            const float y = y0 + t * ch, ih = ch - 6 * s;
+            const bool on = t == v.tab, hov = w.hover_tab == t && !on;
+            const bool chg = t < static_cast<int>(v.tab_changed.size()) && v.tab_changed[t];
+            d.round(x0, y, x1 - x0, ih, 10 * s, on ? su_a(SU_PINK, 0.20f) : su_a(SU_WHITE, hov ? 0.11f : 0.05f));
+            if (on)
+                su_rgb_frame(d.rt, x0, y, x1 - x0, ih, 10 * s, 2.5f * s);
+            d.text(SF_ROW_B, su_mandy_name(v.tabs[t]), x0 + 22 * s, y, (x1 - x0) * 0.55f, ih, SU_WHITE);
+            const std::string hint = su_mandy_hint(v.tabs[t]);
+            d.text(SF_NOTE, on ? (hint.empty() ? std::string("\xE2\x80\xBA") : "\xE2\x80\xB9 " + hint + " \xE2\x80\xBA") : hint, x0 + (x1 - x0) * 0.45f, y,
+                   (x1 - x0) * 0.55f - 20 * s, ih, on ? SU_PINK : SU_DIM, 2);
+            if (chg)
+                d.dot(x0 + 11 * s, y + ih / 2, 3.5f * s, SU_PINK);
+            g_suh.boxes.push_back({x0, y, x1, y + ih, 1, t});
+        }
     }
-    // GUARDAR (the save) and AL AZAR (a whole random character)
-    const float by = H - 2 * bh - 30 * s, bw = RW - 28 * s;
-    d.round(14 * s, by, bw, bh - 8 * s, 9 * s, v.can_save ? SU_PINK : su_a(SU_PINK, 0.35f));
-    su_rgb_frame(d.rt, 14 * s, by, bw, bh - 8 * s, 9 * s, 2 * s);
-    d.text(SF_SUBTAB, "GUARDAR", 14 * s, by, bw, bh - 8 * s, SU_INK, 1);
-    g_suh.boxes.push_back({14 * s, by, 14 * s + bw, by + bh - 8 * s, 3, 7});
-    if (v.can_surprise) {
-        const float y2 = by + bh;
-        d.round(14 * s, y2, bw, bh - 8 * s, 9 * s, su_a(SU_WHITE, 0.06f));
-        d.frame(14 * s, y2, bw, bh - 8 * s, 9 * s, su_a(SU_PINK, 0.8f), 1.5f * s);
-        d.text(SF_SUBTAB, "AL AZAR", 14 * s, y2, bw, bh - 8 * s, SU_WHITE, 1);
-        g_suh.boxes.push_back({14 * s, y2, 14 * s + bw, y2 + bh - 8 * s, 3, 4});
-    }
+    // GUARDAR (a new saved slot) and AL AZAR (a whole random character), side by side
+    const float bw = (x1 - x0 - 12 * s) / 2;
+    d.round(x0, by, bw, bh, bh / 2, v.can_save ? SU_PINK : su_a(SU_PINK, 0.35f));
+    d.text(SF_SUBTAB, "GUARDAR", x0, by, bw, bh, SU_INK, 1);
+    g_suh.boxes.push_back({x0, by, x0 + bw, by + bh, 3, 7});
+    const float x2 = x0 + bw + 12 * s;
+    d.round(x2, by, bw, bh, bh / 2, su_a(SU_WHITE, v.can_surprise ? 0.10f : 0.04f));
+    d.text(SF_SUBTAB, "AL AZAR", x2, by, bw, bh, v.can_surprise ? SU_WHITE : SU_DIM, 1);
+    if (v.can_surprise)
+        g_suh.boxes.push_back({x2, by, x2 + bw, by + bh, 3, 4});
+    // the keys: the pad's or the mouse's
+    const float ky = by + bh + 22 * s;
+    if (pad) {
+        d.dot(x0 + 16 * s, ky + 14 * s, 14 * s, {0.24f, 0.72f, 0.36f, 1});
+        d.text(SF_SUBTAB, "A", x0 + 2 * s, ky, 28 * s, 28 * s, SU_WHITE, 1);
+        d.text(SF_SUB, "Elegir", x0 + 38 * s, ky, 110 * s, 28 * s, SU_DIM);
+        d.dot(x0 + 160 * s, ky + 14 * s, 14 * s, {0.82f, 0.26f, 0.26f, 1});
+        d.text(SF_SUBTAB, "B", x0 + 146 * s, ky, 28 * s, 28 * s, SU_WHITE, 1);
+        d.text(SF_SUB, "Atr\xC3\xA1s", x0 + 182 * s, ky, 110 * s, 28 * s, SU_DIM);
+        d.text(SF_SUB, "LB / RB  Opci\xC3\xB3n", x0 + 290 * s, ky, x1 - x0 - 290 * s, 28 * s, SU_DIM, 2);
+    } else
+        d.text(SF_SUB, "Clic  Elegir     Esc  Atr\xC3\xA1s     Rueda  Opci\xC3\xB3n", x0, ky, x1 - x0, 28 * s, SU_DIM);
 }
 // Use the same translated string for layout and painting. Some DirectWrite
 // implementations allow a single long word to overflow a wrapping layout.
@@ -2169,25 +2192,13 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
     g_su_tbody = v.tbody;
     g_su_tlook = v.tlook;
 
-    // the panel: dark, darker at the left edge, a soft edge to the picture. Solid (12-10 "make it nice"): at 0.86-0.965 the
-    // Larp overlay's figures and the minimap still showed through behind the words
+    // Mandy: two cards - the list of options (left) and the chosen option's settings (middle)
     {
-        ID2D1LinearGradientBrush* gb = nullptr;
-        ID2D1GradientStopCollection* st = nullptr;
-        const D2D1_GRADIENT_STOP gs[3] = {{0.f, D2D1::ColorF(0.055f, 0.048f, 0.14f, 1.f)}, {0.78f, D2D1::ColorF(0.07f, 0.063f, 0.17f, 1.f)},
-                                          {1.f, D2D1::ColorF(0.085f, 0.075f, 0.20f, 1.f)}};  // Mandy: deep indigo
-        if (SUCCEEDED(rt->CreateGradientStopCollection(gs, 3, &st)) &&
-            SUCCEEDED(rt->CreateLinearGradientBrush(D2D1::LinearGradientBrushProperties(D2D1::Point2F(0, 0), D2D1::Point2F(PW, 0)), st, &gb)))
-            rt->FillRectangle(D2D1::RectF(0, 0, PW, static_cast<float>(H)), gb);
-        su_rel(gb);
-        su_rel(st);
-        const D2D1_GRADIENT_STOP gs2[2] = {{0.f, D2D1::ColorF(0, 0, 0, 0.28f)}, {1.f, D2D1::ColorF(0, 0, 0, 0)}};  // the shadow it throws
-        if (SUCCEEDED(rt->CreateGradientStopCollection(gs2, 2, &st)) &&
-            SUCCEEDED(rt->CreateLinearGradientBrush(D2D1::LinearGradientBrushProperties(D2D1::Point2F(PW, 0), D2D1::Point2F(PW + 26 * s, 0)), st, &gb)))
-            rt->FillRectangle(D2D1::RectF(PW, 0, PW + 26 * s, static_cast<float>(H)), gb);
-        su_rel(gb);
-        su_rel(st);
-        su_rgb_frame(rt, -4 * s, 0, PW + 4 * s, static_cast<float>(H), 0, 3 * s);  // Mandy: the panel's RGB edge
+        const float RW = static_cast<float>(su_rail_w()), HH = static_cast<float>(H);
+        d.round(36 * s, 40 * s, RW - 50 * s, HH - 64 * s, 22 * s, {0.055f, 0.048f, 0.14f, 0.97f});
+        su_rgb_frame(rt, 36 * s, 40 * s, RW - 50 * s, HH - 64 * s, 22 * s, 3 * s);
+        d.round(RW, 40 * s, PW - RW - 14 * s, HH - 64 * s, 22 * s, {0.065f, 0.058f, 0.16f, 0.97f});
+        su_rgb_frame(rt, RW, 40 * s, PW - RW - 14 * s, HH - 64 * s, 22 * s, 3 * s);
     }
 
     // the head: "MODMEE", whose look it is (big), what is on them
@@ -2219,22 +2230,11 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
             d.text(SF_SUBTAB,top,xx,40*s,ww,27*s,bc,1);
             d.text(SF_SUBTAB,low,xx,66*s,ww,27*s,bc,1);
         }
-    }else{  // ui1 snap 2b: the character card - a portrait, whose look it is (big), what is on them
-        const float cy0 = 16 * s, chh = 96 * s;
-        d.round(X0 - 10 * s, cy0, PW - X0 - 24 * s, chh, 14 * s, su_a(SU_WHITE, 0.055f));
-        su_rgb_frame(rt, X0 - 10 * s, cy0, PW - X0 - 24 * s, chh, 14 * s, 2 * s);  // Mandy
-        const float ar = 34 * s, acx = X0 + 8 * s + ar, acy = cy0 + chh / 2;
-        const int ap = v.who == 1 ? 0 : v.who == 2 ? 1 : v.who == 3 ? (v.npc.empty() ? 2 : 4) : 2;
-        const bool custom=v.model_edit;
-        if(custom){
-            d.dot(acx,acy,ar,su_name_col(title));
-            d.text(SF_TAB,su_upper(title.substr(0,1)),acx-ar,acy-ar,2*ar,2*ar,SU_INK,1);
-        }else su_avatar(d, ap, title.empty() ? "?" : title, acx, acy, ar, s, false, v.who_key);
-        d.ring(acx, acy, ar + 4 * s, custom?SU_TEAL:SU_PINK, 2 * s);
-        const float tx = acx + ar + 20 * s, tw = PW - tx - 44 * s;
-        d.text(SF_EYEBROW, custom?(v.who==3?"PLAYABLE NPC":"CUSTOM CHARACTER"):"TU PERSONAJE", tx, cy0 + 12 * s, tw, 18 * s, custom?SU_TEAL:SU_PINK);
-        d.text(SF_TITLE, su_upper(title.empty() ? "Character" : title), tx - 2 * s, cy0 + 26 * s, tw, 46 * s, SU_WHITE);
-        d.text(SF_SUB, sub, tx, cy0 + 68 * s, tw, 22 * s, SU_DIM);
+    }else{  // Mandy: the chosen option's name, as the mock-up
+        const std::string sec = v.tab >= 0 && v.tab < static_cast<int>(v.tabs.size()) ? su_upper(su_mandy_name(v.tabs[v.tab])) : std::string("MI PERSONAJE");
+        d.text(SF_TITLE, sec, X0, 58 * s, PW - X0 - 40 * s, 50 * s, SU_PINK);
+        su_rgb_frame(rt, X0, 112 * s, PW - X0 - 40 * s, 3 * s, 1.5f * s, 1.5f * s);
+        (void)title; (void)sub;
     }
 
     // ui1 snap 2b: the categories as a rail of icons down the left edge (was a strip of words under the head)
@@ -3662,32 +3662,86 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
                 }
             }
         }
-        const float cw = 330 * s, cx = W - cw - 34 * s;
-        float cy = 110 * s;  // (under the bar of UNDO / REDO / SAVE)
-        std::string me = v.base;
-        if (const size_t c = me.find(": "); c != std::string::npos) me = me.substr(0, c);
+        // a plain figure (no one's likeness): head, shirt, trousers
+        auto figure = [&](float fx, float fy, float fh, SuCol shirt) {
+            const float u = fh / 100;
+            d.dot(fx, fy + 10 * u, 9 * u, {0.93f, 0.74f, 0.6f, 1});
+            d.round(fx - 13 * u, fy + 21 * u, 26 * u, 36 * u, 5 * u, shirt);
+            d.round(fx - 18 * u, fy + 23 * u, 6 * u, 30 * u, 3 * u, shirt);
+            d.round(fx + 12 * u, fy + 23 * u, 6 * u, 30 * u, 3 * u, shirt);
+            d.round(fx - 12 * u, fy + 56 * u, 11 * u, 42 * u, 3 * u, {0.16f, 0.18f, 0.3f, 1});
+            d.round(fx + 1 * u, fy + 56 * u, 11 * u, 42 * u, 3 * u, {0.16f, 0.18f, 0.3f, 1});
+        };
+        std::string me;
+        {
+            wchar_t home[512] = {};
+            const DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", home, 512);
+            static std::string cached;
+            static ULONGLONG at = 0;
+            if (n && n < 400 && (!at || now - at > 3000)) {
+                at = now;
+                HANDLE f = CreateFileW((std::wstring(home) + L"\\MandyModMenu\\mi_nombre.txt").c_str(), GENERIC_READ,
+                                       FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+                if (f != INVALID_HANDLE_VALUE) {
+                    char buf[80];
+                    DWORD got = 0;
+                    if (ReadFile(f, buf, sizeof(buf) - 1, &got, nullptr)) {
+                        cached.assign(buf, got);
+                        while (!cached.empty() && (cached.back() == '\n' || cached.back() == '\r' || cached.back() == ' '))
+                            cached.pop_back();
+                    }
+                    CloseHandle(f);
+                }
+            }
+            me = cached;
+        }
+        if (me.empty()) {
+            me = v.base;
+            if (const size_t c = me.find(": "); c != std::string::npos) me = me.substr(0, c);
+        }
         if (me.empty()) me = "Tu personaje";
-        d.round(cx, cy, cw, 76 * s, 12 * s, su_a(SU_INK, 0.82f));
-        su_rgb_frame(rt, cx, cy, cw, 76 * s, 12 * s, 2 * s);
-        d.text(SF_EYEBROW, "AS\xC3\x8D TE VER\xC3\x81N LOS DEM\xC3\x81S", cx + 18 * s, cy + 10 * s, cw - 36 * s, 20 * s, SU_PINK);
-        d.text(SF_ROW_B, su_upper(me), cx + 18 * s, cy + 32 * s, cw - 36 * s, 34 * s, SU_WHITE);
-        cy += 76 * s + 14 * s;
-        const int np = std::max(1, static_cast<int>(players.size()));
-        const float lh = 34 * s, chh = 44 * s + np * lh + 10 * s;
-        d.round(cx, cy, cw, chh, 12 * s, su_a(SU_INK, 0.82f));
-        su_rgb_frame(rt, cx, cy, cw, chh, 12 * s, 2 * s);
-        d.text(SF_EYEBROW, "JUGADORES EN TU SESI\xC3\x93N", cx + 18 * s, cy + 12 * s, cw - 36 * s, 20 * s, SU_PINK);
-        float ly = cy + 42 * s;
-        if (players.empty())
-            d.text(SF_NOTE, "Solo t\xC3\xBA por ahora. Invita desde F1.", cx + 18 * s, ly, cw - 36 * s, lh, SU_DIM);
-        for (const std::string& p : players) {
-            const size_t tab = p.find('\t');
-            const std::string name = p.substr(0, tab), state = tab == std::string::npos ? std::string() : p.substr(tab + 1);
-            d.dot(cx + 26 * s, ly + lh / 2, 4.5f * s, SU_PINK);
-            d.text(SF_ROW, name, cx + 40 * s, ly, cw - 150 * s, lh, SU_WHITE);
-            if (!state.empty())
-                d.text(SF_NOTE, state, cx + cw - 118 * s, ly, 100 * s, lh, SU_DIM, 2);
-            ly += lh;
+        // over the picture: the name, "Tu personaje (vista previa)"
+        const CcLay L2 = su_lay();
+        const float mx0 = static_cast<float>(L2.hx0), mx1 = static_cast<float>(L2.hx1);
+        d.text(SF_TITLE, su_upper(me), mx0, 100 * s, mx1 - mx0, 52 * s, SU_PINK, 1, false);
+        d.text(SF_SUB, "Tu personaje (vista previa)", mx0, 152 * s, mx1 - mx0, 28 * s, su_a(SU_WHITE, 0.75f), 1);
+        // the cards
+        const float cw = 460 * s, cx = W - cw - 40 * s;
+        const float c1y = 110 * s, c1h = (H - 150 * s - c1y) / 2, c2y = c1y + c1h + 26 * s, c2h = c1h;
+        d.round(cx, c1y, cw, c1h, 18 * s, {0.055f, 0.048f, 0.14f, 0.95f});
+        su_rgb_frame(rt, cx, c1y, cw, c1h, 18 * s, 3 * s);
+        d.text(SF_SUBTAB, "AS\xC3\x8D TE VER\xC3\x81N LOS DEM\xC3\x81S", cx + 28 * s, c1y + 22 * s, cw - 56 * s, 28 * s, SU_PINK);
+        d.text(SF_NOTE, "Tu cuerpo, cara, pelo y ropa en su juego", cx + 28 * s, c1y + 52 * s, cw - 56 * s, 22 * s, SU_DIM);
+        const float p1y = c1y + 82 * s, p1h = c1h - 82 * s - 56 * s;
+        d.round(cx + 28 * s, p1y, cw - 56 * s, p1h, 12 * s, {0.13f, 0.13f, 0.28f, 1});
+        figure(cx + cw / 2, p1y + 14 * s, p1h - 28 * s, SU_PINK);
+        const bool in_session = players.size() > 1;
+        d.dot(cx + 38 * s, c1y + c1h - 28 * s, 8 * s, in_session ? SuCol{1.f, 0.8f, 0.2f, 1} : SU_FAINT);
+        d.text(SF_SUBTAB, in_session ? "Se ve en su juego" : "Se ver\xC3\xA1 al conectarte", cx + 56 * s, c1y + c1h - 44 * s, cw - 84 * s, 32 * s,
+               in_session ? SuCol{1.f, 0.8f, 0.2f, 1} : SU_DIM);
+        d.round(cx, c2y, cw, c2h, 18 * s, {0.055f, 0.048f, 0.14f, 0.95f});
+        su_rgb_frame(rt, cx, c2y, cw, c2h, 18 * s, 3 * s);
+        d.text(SF_SUBTAB, "JUGADORES EN TU SESI\xC3\x93N", cx + 28 * s, c2y + 22 * s, cw - 56 * s, 28 * s, SU_TEAL);
+        d.text(SF_NOTE, "As\xC3\xAD los ves t\xC3\xBA en tu juego", cx + 28 * s, c2y + 52 * s, cw - 56 * s, 22 * s, SU_DIM);
+        const float p2y = c2y + 82 * s, p2h = c2h - 82 * s - 56 * s;
+        d.round(cx + 28 * s, p2y, cw - 56 * s, p2h, 12 * s, {0.13f, 0.13f, 0.28f, 1});
+        // the others (line 0 is you)
+        std::vector<std::pair<std::string, std::string>> others;
+        for (size_t i = 1; i < players.size(); ++i) {
+            const size_t tab = players[i].find('\t');
+            others.push_back({players[i].substr(0, tab), tab == std::string::npos ? std::string() : players[i].substr(tab + 1)});
+        }
+        if (others.empty()) {
+            d.text(SF_SUB, "Solo t\xC3\xBA por ahora", cx + 28 * s, p2y, cw - 56 * s, p2h - 30 * s, SU_DIM, 1);
+            d.text(SF_NOTE, "Invita a un amigo desde F1", cx + 28 * s, p2y + p2h / 2 + 4 * s, cw - 56 * s, 26 * s, SU_FAINT, 1);
+        } else {
+            const int n = std::min<int>(3, static_cast<int>(others.size()));
+            for (int i = 0; i < n; ++i)
+                figure(cx + 28 * s + (cw - 56 * s) * (i + 0.5f) / n, p2y + 14 * s, p2h - 28 * s, {0.24f, 0.6f, 0.95f, 1});
+            std::string names;
+            for (const auto& o : others) names += (names.empty() ? "" : ", ") + o.first;
+            d.dot(cx + 38 * s, c2y + c2h - 28 * s, 8 * s, {0.3f, 0.85f, 0.45f, 1});
+            d.text(SF_SUBTAB, "En l\xC3\xADnea  \xC2\xB7  " + names, cx + 56 * s, c2y + c2h - 44 * s, cw - 84 * s, 32 * s, {0.3f, 0.85f, 0.45f, 1}, 0, false);
         }
     }
     const double end0 = su_motion_ms();
