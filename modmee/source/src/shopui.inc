@@ -1704,6 +1704,44 @@ std::string su_mandy_name(const std::string& raw)
 int g_mandy_sex = 0;  // Mandy: SEXO chosen - 2 HOMBRE, 1 MUJER, 0 not yet (creator.inc: mandy_sex_pick)
 void mandy_sex_pick(int sex);
 bool g_mandy_quiet = false;  // Mandy: the Surprise came from SEXO - no message
+#include "mandy_pic.inc"
+// Mandy: the picture of the Mandy menu, decoded once per render target
+ID2D1Bitmap* su_mandy_pic(ID2D1RenderTarget* rt)
+{
+    static ID2D1Bitmap* bm = nullptr;
+    static ID2D1RenderTarget* on = nullptr;
+    static bool failed = false;
+    if (on != rt) {
+        su_rel(bm);
+        on = rt, failed = false;
+    }
+    if (bm || failed)
+        return bm;
+    const HRESULT co = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    IWICImagingFactory* wf = nullptr;
+    IWICStream* st = nullptr;
+    IWICBitmapDecoder* dec = nullptr;
+    IWICBitmapFrameDecode* fr = nullptr;
+    IWICFormatConverter* cv = nullptr;
+    IWICBitmap* mem = nullptr;
+    if (SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&wf))) &&
+        SUCCEEDED(wf->CreateStream(&st)) && SUCCEEDED(st->InitializeFromMemory(const_cast<BYTE*>(MANDY_PIC_PNG), sizeof(MANDY_PIC_PNG))) &&
+        SUCCEEDED(wf->CreateDecoderFromStream(st, nullptr, WICDecodeMetadataCacheOnDemand, &dec)) && SUCCEEDED(dec->GetFrame(0, &fr)) &&
+        SUCCEEDED(wf->CreateFormatConverter(&cv)) &&
+        SUCCEEDED(cv->Initialize(fr, GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeMedianCut)) &&
+        SUCCEEDED(wf->CreateBitmapFromSource(cv, WICBitmapCacheOnLoad, &mem)))
+        rt->CreateBitmapFromWicBitmap(mem, nullptr, &bm);
+    su_rel(mem);
+    su_rel(cv);
+    su_rel(fr);
+    su_rel(dec);
+    su_rel(st);
+    su_rel(wf);
+    if (SUCCEEDED(co))
+        CoUninitialize();
+    failed = !bm;
+    return bm;
+}
 // Mandy: what each option holds, under its name in the list
 std::string su_mandy_hint(const std::string& raw)
 {
@@ -1725,10 +1763,29 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
     const float RW = static_cast<float>(su_rail_w());
     const float x0 = 44 * s, x1 = RW - 30 * s;
     // the head: MANDY / MULTIJUGADOR / MI PERSONAJE
-    d.text(SF_TITLE, "MANDY", x0 + 6 * s, 58 * s, x1 - x0, 54 * s, SU_PINK);
-    d.text(SF_SUBTAB, "MULTIJUGADOR", x0 + 8 * s, 112 * s, x1 - x0, 28 * s, SU_WHITE);
-    d.text(SF_SUBTAB, "MI PERSONAJE", x0 + 8 * s, 140 * s, x1 - x0, 28 * s, SU_PINK);
-    su_rgb_frame(d.rt, x0 + 8 * s, 178 * s, x1 - x0 - 16 * s, 3 * s, 1.5f * s, 1.5f * s);
+    // the words in a block, MULTIJUGADOR and MI PERSONAJE centred under MANDY with a little room; the Mandy menu's picture at
+    // the right, ringed in RGB (Angel 12-28)
+    const float ps = 134 * s, px = x1 - ps - 4 * s, py = 40 * s;
+    const float mw = su_width(SF_TITLE, "MANDY"), tx = x0 + 10 * s;
+    const float bw = std::max({mw, su_width(SF_SUBTAB, "MULTIJUGADOR"), su_width(SF_SUBTAB, "MI PERSONAJE")}) + 8 * s;
+    d.text(SF_TITLE, "MANDY", tx, 46 * s, bw, 54 * s, SU_PINK, 1);
+    d.text(SF_SUBTAB, "MULTIJUGADOR", tx, 98 * s, bw, 28 * s, SU_WHITE, 1);
+    d.text(SF_SUBTAB, "MI PERSONAJE", tx, 128 * s, bw, 28 * s, SU_PINK, 1);
+    if (ID2D1Bitmap* pic = su_mandy_pic(d.rt)) {
+        ID2D1RoundedRectangleGeometry* g = nullptr;
+        ID2D1Layer* layer = nullptr;
+        const D2D1_ROUNDED_RECT rr = D2D1::RoundedRect(D2D1::RectF(px, py, px + ps, py + ps), 14 * s, 14 * s);
+        if (g_su.f && SUCCEEDED(g_su.f->CreateRoundedRectangleGeometry(rr, &g)) && SUCCEEDED(d.rt->CreateLayer(nullptr, &layer))) {
+            d.rt->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), g), layer);
+            d.rt->DrawBitmap(pic, D2D1::RectF(px, py, px + ps, py + ps), 1.f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+            d.rt->PopLayer();
+        } else
+            d.rt->DrawBitmap(pic, D2D1::RectF(px, py, px + ps, py + ps), 1.f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+        su_rel(layer);
+        su_rel(g);
+        su_rgb_frame(d.rt, px, py, ps, ps, 14 * s, 3 * s);
+    }
+    su_rgb_frame(d.rt, x0 + 8 * s, 182 * s, x1 - x0 - 16 * s, 3 * s, 1.5f * s, 1.5f * s);
     const int nt = static_cast<int>(v.tabs.size());
     const bool pad = su_pad(v);
     const float by = H - 150 * s, bh = 52 * s;  // GUARDAR / AL AZAR, then the keys
