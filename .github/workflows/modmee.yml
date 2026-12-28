@@ -22,6 +22,18 @@ jobs:
           cmake --build build --config Release --target modmee_core modmee --parallel >> out/log.txt 2>&1 || { echo "BUILD FALLO" >> out/log.txt; exit 1; }
           find build -name '*.dll' -path '*Release*' -exec cp {} out/ \;
           echo "OK" >> out/log.txt
+      - name: Fotos del panel (panel_test --pages)
+        id: shots
+        continue-on-error: true
+        shell: bash
+        run: |
+          cmake -S modmee/source -B build_t -A x64 -DVISE_SDK="$GITHUB_WORKSPACE/vise_sdk" -DMODMEE_PANEL_TEST=ON > out/shots_log.txt 2>&1
+          cmake --build build_t --config Release --target panel_test --parallel >> out/shots_log.txt 2>&1 || { echo "PANEL_TEST NO COMPILO" >> out/shots_log.txt; exit 1; }
+          exe=$(find build_t -name panel_test.exe | head -1)
+          "$exe" --pages "$GITHUB_WORKSPACE/shots" >> out/shots_log.txt 2>&1 || echo "PAGES con fallas" >> out/shots_log.txt
+          mkdir -p out/fotos
+          cp shots/after/*-1920.png out/fotos/ 2>/dev/null || true
+          ls out/fotos | head -50 >> out/shots_log.txt
       - name: Subir resultado (y el log) a la rama modmee-mandy-out
         if: always()
         shell: bash
@@ -29,6 +41,7 @@ jobs:
           cd out
           echo "commit ${GITHUB_SHA} resultado ${{ steps.build.outcome }}" > COMMIT.txt
           tail -c 200000 log.txt > log_tail.txt || true
+          [ -f shots_log.txt ] && tail -c 100000 shots_log.txt > shots_tail.txt && rm -f shots_log.txt
           rm -f log.txt
           git init -q
           git config user.name "mandy-build"
