@@ -1767,10 +1767,10 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
     // the right, ringed in RGB (Angel 12-28)
     const float ps = 134 * s, px = x1 - ps - 4 * s, py = 40 * s;
     const float mw = su_width(SF_TITLE, "MANDY"), tx = x0 + 10 * s;
-    const float bw = std::max({mw, su_width(SF_SUBTAB, "MULTIJUGADOR"), su_width(SF_SUBTAB, "MI PERSONAJE")}) + 8 * s;
-    d.text(SF_TITLE, "MANDY", tx, 46 * s, bw, 54 * s, SU_PINK, 1);
-    d.text(SF_SUBTAB, "MULTIJUGADOR", tx, 98 * s, bw, 28 * s, SU_WHITE, 1);
-    d.text(SF_SUBTAB, "MI PERSONAJE", tx, 128 * s, bw, 28 * s, SU_PINK, 1);
+    const float hw = std::max({mw, su_width(SF_SUBTAB, "MULTIJUGADOR"), su_width(SF_SUBTAB, "MI PERSONAJE")}) + 8 * s;
+    d.text(SF_TITLE, "MANDY", tx, 46 * s, hw, 54 * s, SU_PINK, 1);
+    d.text(SF_SUBTAB, "MULTIJUGADOR", tx, 98 * s, hw, 28 * s, SU_WHITE, 1);
+    d.text(SF_SUBTAB, "MI PERSONAJE", tx, 128 * s, hw, 28 * s, SU_PINK, 1);
     if (ID2D1Bitmap* pic = su_mandy_pic(d.rt)) {
         ID2D1RoundedRectangleGeometry* g = nullptr;
         ID2D1Layer* layer = nullptr;
