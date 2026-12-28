@@ -7,7 +7,8 @@ enum Action {
     Text, Undo, Redo, Compare, Release, Character, Camera, Rotate, Tilt, Zoom, Remove,
     Category, Surprise, Chip, ResetAll, Save, Colour=29, ClearColour, OpenDye, Dye, Favorite, ExpandStyles,
     MoreFold,  // ui3 (overhaul 12-19): the top bar's MORE (a 0: open / close, 1: close)
-    Back  // ui3: the Esc / B prompt clicked - one step of the back chain, as Esc / B (the editor closes only at its end)
+    Back,  // ui3: the Esc / B prompt clicked - one step of the back chain, as Esc / B (the editor closes only at its end)
+    MandySex=60  // Mandy: SEXO - a = 2 a random man, 1 a random woman (never the story's own look)
 };
 inline bool row_event(int action) {
     switch (action) {

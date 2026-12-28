@@ -1701,6 +1701,8 @@ std::string su_mandy_name(const std::string& raw)
             return p.second;
     return t;
 }
+int g_mandy_sex = 0;  // Mandy: SEXO chosen - 2 HOMBRE, 1 MUJER, 0 not yet (creator.inc: mandy_sex_pick)
+void mandy_sex_pick(int sex);
 // Mandy: what each option holds, under its name in the list
 std::string su_mandy_hint(const std::string& raw)
 {
@@ -1729,8 +1731,25 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
     const int nt = static_cast<int>(v.tabs.size());
     const bool pad = su_pad(v);
     const float by = H - 150 * s, bh = 52 * s;  // GUARDAR / AL AZAR, then the keys
+    {   // SEXO: HOMBRE / MUJER - the first line (a random man or woman; the pad's X switches)
+        const float y = 196 * s, ih = 58 * s, half = (x1 - x0 - 150 * s) / 2, hx0 = x0 + 150 * s;
+        d.round(x0, y, x1 - x0, ih, 10 * s, su_a(SU_PINK, 0.10f));
+        su_rgb_frame(d.rt, x0, y, x1 - x0, ih, 10 * s, 2 * s);
+        d.text(SF_ROW_B, "Sexo", x0 + 22 * s, y, 120 * s, ih, SU_WHITE);
+        const char* lab[2] = {"HOMBRE", "MUJER"};
+        for (int i = 0; i < 2; ++i) {
+            const int sx = i == 0 ? 2 : 1;
+            const bool on = g_mandy_sex == sx;
+            const float bx = hx0 + i * half + 4 * s;
+            d.round(bx, y + 9 * s, half - 12 * s, ih - 18 * s, (ih - 18 * s) / 2, on ? SU_PINK : su_a(SU_WHITE, 0.08f));
+            d.text(SF_SUBTAB, lab[i], bx, y + 9 * s, half - 12 * s, ih - 18 * s, on ? SU_INK : SU_WHITE, 1);
+            g_suh.boxes.push_back({bx, y, bx + half - 12 * s, y + ih, 20, sx});
+        }
+        if (pad)
+            d.text(SF_NOTE, "X", x1 - 6 * s, y, 16 * s, ih, SU_DIM, 1);
+    }
     if (nt) {
-        const float y0 = 196 * s, ch = std::min(58 * s, (by - 12 * s - y0) / nt);
+        const float y0 = 196 * s + 66 * s, ch = std::min(58 * s, (by - 12 * s - y0) / nt);
         for (int t = 0; t < nt; ++t) {
             const float y = y0 + t * ch, ih = ch - 6 * s;
             const bool on = t == v.tab, hov = w.hover_tab == t && !on;
@@ -1744,7 +1763,7 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
                    (x1 - x0) * 0.55f - 20 * s, ih, on ? SU_PINK : SU_DIM, 2);
             if (chg)
                 d.dot(x0 + 11 * s, y + ih / 2, 3.5f * s, SU_PINK);
-            g_suh.boxes.push_back({x0, y, x1, y + ih, 1, t});
+            g_suh.boxes.push_back({0, y, x1, y + ih, 1, t});  // (from x 0: the list stands where the rail of icons stood)
         }
     }
     // GUARDAR (a new saved slot) and AL AZAR (a whole random character), side by side

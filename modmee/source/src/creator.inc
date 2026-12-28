@@ -2020,6 +2020,10 @@ LRESULT CALLBACK cc_wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp)
             if (m == WM_LBUTTONDOWN) cc_ev(editor_input::Favorite, idx);
             return 0;
         }
+        if (kind == 20) {  // Mandy: SEXO - HOMBRE / MUJER
+            if (m == WM_LBUTTONDOWN) cc_ev(editor_input::MandySex, idx);
+            return 0;
+        }
         const uint32_t hoverKey = (kind == 18 || kind == 10 || kind == 11 || kind == 12) &&
             idx >= 0 && idx < static_cast<int>(w.v.rows.size()) ? w.v.rows[idx].dye_item : 0;
         if (kind == 18 || (g_custom_hover && g_custom_hover != hoverKey)) {
@@ -11723,6 +11727,22 @@ void su_surprise_all()
          su_look_busy(true) ? " (the look machine is busy with the pick before: asked for when it is free)" : "", again ? " (pressed again: the press before is dropped)" : "");
     su_surprise_tick();  // asked for at once when the look machine is free
 }
+// Mandy (Angel 12-28): "CREAR MI PERSONAJE" starts with SEXO - HOMBRE or MUJER: a random adult man or woman of the
+// people list (the adults-only check stays as it is), never Jason's or Lucia's own look, then every page edits that one.
+// The other sex than the played body plays on that person's own body (Settings > Body swap for the other sex).
+void mandy_sex_pick(int sex)
+{
+    if (sex != 1 && sex != 2)
+        return;
+    const int own = g_who_played == 0x072B3FF4u ? 2 : 1;  // Jason a man's body, Lucia a woman's
+    if (sex != own && !bs_enabled())
+        su_body_swap_press(true);
+    (void)cc_face_people();  // (the list sets its own filter first)
+    g_cc.f_sex = sex;
+    g_mandy_sex = sex;
+    su_surprise_all();
+    logf("creator: Mandy SEXO -> %s (a random adult of the people list)", sex == 2 ? "HOMBRE" : "MUJER");
+}
 void su_surprise_tick()
 {
     SuSurprise& s = g_su_surp;
@@ -17140,6 +17160,9 @@ void cc_tick()
         } else if (e.type == 25) {  // shop-ui (12-10): SURPRISE ME clicked - a whole random character
             if (!g_pe.on && !g_cc.cmp)
                 su_surprise_all();
+        } else if (e.type == editor_input::MandySex) {  // Mandy: SEXO clicked
+            if (!g_pe.on && !g_cc.cmp)
+                mandy_sex_pick(e.a);
         } else if (e.type == 16) {
             if (!g_pe.on && !(g_subj.on && g_subj.cross))  // (the look's own body: its sliders rest, before and after look the same)
                 cc_cmp(true);
@@ -17232,6 +17255,12 @@ void cc_tick()
     }
     if (front && !g_ccm.st && !g_cc.cmp && copyFace && row_ok(g_cc.sel) && now.rows[g_cc.sel].copyFace && !g_slot_edit.n) {
         cc_press(now.rows[g_cc.sel],104);
+        cc_publish();
+        return;
+    }
+    // Mandy: the pad's X (PS: square) changes SEXO when it has no other use on the chosen row
+    if (front && !g_ccm.st && !g_cc.cmp && ph.x && !g_pe.on && !(cc_ui3_on() && row_ok(g_cc.sel) && now.rows[g_cc.sel].kind == 8)) {
+        mandy_sex_pick(g_mandy_sex == 2 ? 1 : 2);
         cc_publish();
         return;
     }
