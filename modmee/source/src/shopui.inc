@@ -3786,43 +3786,89 @@ bool su_paint_into(const CcView& v, CcWin& w, int W, int H, int cols)
         const float mx0 = static_cast<float>(L2.hx0), mx1 = static_cast<float>(L2.hx1);
         d.text(SF_TITLE, su_upper(me), mx0, 100 * s, mx1 - mx0, 52 * s, SU_PINK, 1, false);
         d.text(SF_SUB, "Tu personaje (vista previa)", mx0, 152 * s, mx1 - mx0, 28 * s, su_a(SU_WHITE, 0.75f), 1);
-        // the cards
-        const float cw = 340 * s, cx = W - cw - 24 * s;
-        const float c1y = 104 * s, c1h = 330 * s, c2y = c1y + c1h + 18 * s, c2h = 290 * s;
-        d.round(cx, c1y, cw, c1h, 18 * s, {0.055f, 0.048f, 0.14f, 0.95f});
-        su_rgb_frame(rt, cx, c1y, cw, c1h, 18 * s, 3 * s);
-        d.text(SF_SUBTAB, "AS\xC3\x8D TE VER\xC3\x81N LOS DEM\xC3\x81S", cx + 20 * s, c1y + 22 * s, cw - 40 * s, 28 * s, SU_PINK);
-        d.text(SF_NOTE, "Tu cuerpo, cara, pelo y ropa en su juego", cx + 20 * s, c1y + 52 * s, cw - 40 * s, 22 * s, SU_DIM);
-        const float p1y = c1y + 78 * s, p1h = c1h - 78 * s - 48 * s;
-        d.round(cx + 20 * s, p1y, cw - 40 * s, p1h, 12 * s, {0.13f, 0.13f, 0.28f, 1});
-        figure(cx + cw / 2, p1y + 14 * s, p1h - 28 * s, SU_PINK);
-        const bool in_session = players.size() > 1;
-        d.dot(cx + 38 * s, c1y + c1h - 28 * s, 8 * s, in_session ? SuCol{1.f, 0.8f, 0.2f, 1} : SU_FAINT);
-        d.text(SF_SUBTAB, in_session ? "Se ve en su juego" : "Se ver\xC3\xA1 al conectarte", cx + 56 * s, c1y + c1h - 44 * s, cw - 84 * s, 32 * s,
-               in_session ? SuCol{1.f, 0.8f, 0.2f, 1} : SU_DIM);
-        d.round(cx, c2y, cw, c2h, 18 * s, {0.055f, 0.048f, 0.14f, 0.95f});
-        su_rgb_frame(rt, cx, c2y, cw, c2h, 18 * s, 3 * s);
-        d.text(SF_SUBTAB, "JUGADORES EN TU SESI\xC3\x93N", cx + 20 * s, c2y + 22 * s, cw - 40 * s, 28 * s, SU_TEAL);
-        d.text(SF_NOTE, "As\xC3\xAD los ves t\xC3\xBA en tu juego", cx + 20 * s, c2y + 52 * s, cw - 40 * s, 22 * s, SU_DIM);
-        const float p2y = c2y + 78 * s, p2h = c2h - 78 * s - 48 * s;
-        d.round(cx + 20 * s, p2y, cw - 40 * s, p2h, 12 * s, {0.13f, 0.13f, 0.28f, 1});
-        // the others (line 0 is you)
-        std::vector<std::pair<std::string, std::string>> others;
-        for (size_t i = 1; i < players.size(); ++i) {
-            const size_t tab = players[i].find('\t');
-            others.push_back({players[i].substr(0, tab), tab == std::string::npos ? std::string() : players[i].substr(tab + 1)});
+        // the cards: small and side by side in the line (Angel 12-28: they covered the character) - a round picture at
+        // the left (your face once the creator took it, else a plain figure), the words at the right
+        const float cw = 360 * s, ch = 86 * s, cx = W - cw - 24 * s, c1y = 104 * s, c2y = c1y + ch + 10 * s, r = 29 * s;
+        auto disc = [&](float x, float y, ID2D1Bitmap* bm, SuCol shirt) {  // a round picture of radius r at (x, y)
+            d.dot(x, y, r, {0.13f, 0.13f, 0.28f, 1});
+            ID2D1EllipseGeometry* g = nullptr;
+            ID2D1Layer* layer = nullptr;
+            if (bm && g_su.f && SUCCEEDED(g_su.f->CreateEllipseGeometry(D2D1::Ellipse(D2D1::Point2F(x, y), r, r), &g)) &&
+                SUCCEEDED(rt->CreateLayer(nullptr, &layer))) {
+                rt->PushLayer(D2D1::LayerParameters(D2D1::InfiniteRect(), g), layer);
+                rt->DrawBitmap(bm, D2D1::RectF(x - r, y - r, x + r, y + r), 1.f, D2D1_BITMAP_INTERPOLATION_MODE_LINEAR);
+                rt->PopLayer();
+            } else
+                figure(x, y - r * 0.78f, r * 1.7f, shirt);
+            su_rel(layer);
+            su_rel(g);
+            su_rgb_frame(rt, x - r - 2 * s, y - r - 2 * s, 2 * r + 4 * s, 2 * r + 4 * s, r + 2 * s, 2 * s);
+        };
+        // your face, from the creator's picture (48 x 48 RGBA), read again every 3 s
+        ID2D1Bitmap* face = nullptr;
+        {
+            static ID2D1Bitmap* bm = nullptr;
+            static ID2D1RenderTarget* on = nullptr;
+            static ULONGLONG at = 0;
+            static FILETIME stamp{};
+            if (on != rt)
+                su_rel(bm), on = rt, at = 0, stamp = {};
+            if (!at || now - at > 3000) {
+                at = now;
+                wchar_t home[512] = {};
+                const DWORD n = GetEnvironmentVariableW(L"LOCALAPPDATA", home, 512);
+                WIN32_FILE_ATTRIBUTE_DATA fa{};
+                const std::wstring f = n && n < 400 ? std::wstring(home) + L"\\MandyModMenu\\mi_cara.rgba" : std::wstring();
+                if (f.empty() || !GetFileAttributesExW(f.c_str(), GetFileExInfoStandard, &fa))
+                    su_rel(bm), stamp = {};
+                else if (CompareFileTime(&fa.ftLastWriteTime, &stamp) != 0) {
+                    stamp = fa.ftLastWriteTime;
+                    su_rel(bm);
+                    HANDLE h = CreateFileW(f.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+                    if (h != INVALID_HANDLE_VALUE) {
+                        std::vector<uint8_t> px(48 * 48 * 4);
+                        DWORD got = 0;
+                        if (ReadFile(h, px.data(), static_cast<DWORD>(px.size()), &got, nullptr) && got == px.size()) {
+                            for (size_t i = 0; i < px.size(); i += 4)
+                                std::swap(px[i], px[i + 2]), px[i + 3] = 255;  // RGBA -> BGRA
+                            rt->CreateBitmap(D2D1::SizeU(48, 48), px.data(), 48 * 4,
+                                             D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)), &bm);
+                        }
+                        CloseHandle(h);
+                    }
+                }
+            }
+            face = bm;
         }
+        const bool in_session = players.size() > 1;
+        const SuCol gold{1.f, 0.8f, 0.2f, 1}, green{0.3f, 0.85f, 0.45f, 1};
+        // ASÍ TE VERÁN LOS DEMÁS
+        d.round(cx, c1y, cw, ch, 14 * s, {0.055f, 0.048f, 0.14f, 0.86f});
+        su_rgb_frame(rt, cx, c1y, cw, ch, 14 * s, 2.5f * s);
+        disc(cx + 16 * s + r, c1y + ch / 2, face, SU_PINK);
+        const float tx = cx + 2 * r + 32 * s, tw = cx + cw - 14 * s - tx;
+        d.text(SF_EYEBROW, "AS\xC3\x8D TE VER\xC3\x81N LOS DEM\xC3\x81S", tx, c1y + 10 * s, tw, 20 * s, SU_PINK);
+        d.text(SF_ROW_B, su_upper(me), tx, c1y + 28 * s, tw, 30 * s, SU_WHITE);
+        d.dot(tx + 5 * s, c1y + ch - 17 * s, 4.5f * s, in_session ? gold : SU_FAINT);
+        d.text(SF_NOTE, in_session ? "Se ve en su juego" : "Se ver\xC3\xA1 al conectarte", tx + 16 * s, c1y + ch - 28 * s, tw - 16 * s, 22 * s,
+               in_session ? gold : SU_DIM);
+        // JUGADORES EN TU SESIÓN (line 0 is you)
+        std::vector<std::string> others;
+        for (size_t i = 1; i < players.size(); ++i)
+            others.push_back(players[i].substr(0, players[i].find('\t')));
+        d.round(cx, c2y, cw, ch, 14 * s, {0.055f, 0.048f, 0.14f, 0.86f});
+        su_rgb_frame(rt, cx, c2y, cw, ch, 14 * s, 2.5f * s);
+        disc(cx + 16 * s + r, c2y + ch / 2, nullptr, others.empty() ? SuCol{0.4f, 0.4f, 0.55f, 1} : SuCol{0.24f, 0.6f, 0.95f, 1});
+        d.text(SF_EYEBROW, "JUGADORES EN TU SESI\xC3\x93N", tx, c2y + 10 * s, tw, 20 * s, SU_TEAL);
         if (others.empty()) {
-            d.text(SF_SUB, "Solo t\xC3\xBA por ahora", cx + 20 * s, p2y, cw - 40 * s, p2h - 30 * s, SU_DIM, 1);
-            d.text(SF_NOTE, "Invita a un amigo desde F1", cx + 20 * s, p2y + p2h / 2 + 4 * s, cw - 40 * s, 26 * s, SU_FAINT, 1);
+            d.text(SF_ROW, "Solo t\xC3\xBA por ahora", tx, c2y + 28 * s, tw, 30 * s, SU_DIM);
+            d.text(SF_NOTE, "Invita a un amigo desde F1", tx, c2y + ch - 28 * s, tw, 22 * s, SU_FAINT);
         } else {
-            const int n = std::min<int>(3, static_cast<int>(others.size()));
-            for (int i = 0; i < n; ++i)
-                figure(cx + 20 * s + (cw - 40 * s) * (i + 0.5f) / n, p2y + 14 * s, p2h - 28 * s, {0.24f, 0.6f, 0.95f, 1});
             std::string names;
-            for (const auto& o : others) names += (names.empty() ? "" : ", ") + o.first;
-            d.dot(cx + 38 * s, c2y + c2h - 28 * s, 8 * s, {0.3f, 0.85f, 0.45f, 1});
-            d.text(SF_SUBTAB, "En l\xC3\xADnea  \xC2\xB7  " + names, cx + 56 * s, c2y + c2h - 44 * s, cw - 84 * s, 32 * s, {0.3f, 0.85f, 0.45f, 1}, 0, false);
+            for (const auto& o : others) names += (names.empty() ? "" : ", ") + o;
+            d.text(SF_ROW_B, names, tx, c2y + 28 * s, tw, 30 * s, SU_WHITE);
+            d.dot(tx + 5 * s, c2y + ch - 17 * s, 4.5f * s, green);
+            d.text(SF_NOTE, "En l\xC3\xADnea  \xC2\xB7  as\xC3\xAD los ves en tu juego", tx + 16 * s, c2y + ch - 28 * s, tw - 16 * s, 22 * s, green);
         }
     }
     const double end0 = su_motion_ms();
