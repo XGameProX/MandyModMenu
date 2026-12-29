@@ -1704,6 +1704,8 @@ std::string su_mandy_name(const std::string& raw)
 int g_mandy_sex = 0;  // Mandy: SEXO chosen - 2 HOMBRE, 1 MUJER, 0 not yet (creator.inc: mandy_sex_pick)
 void mandy_sex_pick(int sex);
 bool g_mandy_quiet = false;  // Mandy: the Surprise came from SEXO - no message
+bool g_mandy_rail = false;    // Mandy (Angel 12-28): the pad is on the list of options (left), not on the option's settings
+int g_mandy_walk_for = -1;    // Mandy: the person whose walk the character takes once the Surprise of SEXO is on
 #include "mandy_pic.inc"
 // Mandy: the picture of the Mandy menu, decoded once per render target
 ID2D1Bitmap* su_mandy_pic(ID2D1RenderTarget* rt)
@@ -1816,13 +1818,14 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
             const float y = y0 + t * ch, ih = ch - 6 * s;
             const bool on = t == v.tab, hov = w.hover_tab == t && !on;
             const bool chg = t < static_cast<int>(v.tab_changed.size()) && v.tab_changed[t];
-            d.round(x0, y, x1 - x0, ih, 10 * s, on ? su_a(SU_PINK, 0.20f) : su_a(SU_WHITE, hov ? 0.11f : 0.05f));
+            // the chosen option: pink and full while the pad is on the list (g_mandy_rail), soft while it is in the settings
+            d.round(x0, y, x1 - x0, ih, 10 * s, on ? su_a(SU_PINK, g_mandy_rail ? 0.85f : 0.20f) : su_a(SU_WHITE, hov ? 0.11f : 0.05f));
             if (on)
                 su_rgb_frame(d.rt, x0, y, x1 - x0, ih, 10 * s, 2.5f * s);
-            d.text(SF_ROW_B, su_mandy_name(v.tabs[t]), x0 + 22 * s, y, (x1 - x0) * 0.55f, ih, SU_WHITE);
+            d.text(SF_ROW_B, su_mandy_name(v.tabs[t]), x0 + 22 * s, y, (x1 - x0) * 0.55f, ih, on && g_mandy_rail ? SU_INK : SU_WHITE);
             const std::string hint = su_mandy_hint(v.tabs[t]);
             d.text(SF_NOTE, on ? (hint.empty() ? std::string("\xE2\x80\xBA") : "\xE2\x80\xB9 " + hint + " \xE2\x80\xBA") : hint, x0 + (x1 - x0) * 0.45f, y,
-                   (x1 - x0) * 0.55f - 20 * s, ih, on ? SU_PINK : SU_DIM, 2);
+                   (x1 - x0) * 0.55f - 20 * s, ih, on ? (g_mandy_rail ? SU_INK : SU_PINK) : SU_DIM, 2);
             if (chg)
                 d.dot(x0 + 11 * s, y + ih / 2, 3.5f * s, SU_PINK);
             g_suh.boxes.push_back({0, y, x1, y + ih, 1, t});  // (from x 0: the list stands where the rail of icons stood)
@@ -1847,7 +1850,7 @@ void su_rail(SuDraw& d, const CcView& v, const CcWin& w, int now_tab, float s, f
         d.dot(x0 + 160 * s, ky + 14 * s, 14 * s, {0.82f, 0.26f, 0.26f, 1});
         d.text(SF_SUBTAB, "B", x0 + 146 * s, ky, 28 * s, 28 * s, SU_WHITE, 1);
         d.text(SF_SUB, "Atr\xC3\xA1s", x0 + 182 * s, ky, 110 * s, 28 * s, SU_DIM);
-        d.text(SF_SUB, "LB / RB  Opci\xC3\xB3n", x0 + 290 * s, ky, x1 - x0 - 290 * s, 28 * s, SU_DIM, 2);
+        d.text(SF_SUB, g_mandy_rail ? "\xE2\x86\x95 Opci\xC3\xB3n   \xE2\x86\x90 Sexo" : "B: a la lista", x0 + 270 * s, ky, x1 - x0 - 270 * s, 28 * s, SU_DIM, 2);
     } else
         d.text(SF_SUB, "Clic  Elegir     Esc  Atr\xC3\xA1s     Rueda  Opci\xC3\xB3n", x0, ky, x1 - x0, 28 * s, SU_DIM);
 }

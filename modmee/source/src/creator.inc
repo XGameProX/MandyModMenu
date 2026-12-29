@@ -11747,6 +11747,11 @@ void mandy_sex_pick(int sex)
     g_mandy_sex = sex;
     g_mandy_quiet = true;
     su_surprise_all();
+    // Angel 12-28: a man walks and moves as a man, a woman as a woman - the person's own walk, and their animations too
+    // (walk_motion) when the body under it is the other sex's
+    g_mandy_walk_for = g_su_surp.want;
+    if (sex != own)
+        g_cfg.walk_motion = true;
     {   // the new person's face is photographed again (for the players list)
         std::error_code ec;
         std::filesystem::remove(tb_path(9, tb_who_key()), ec);
@@ -16692,6 +16697,18 @@ void mandy_face_tick()
             mandy_face_export(f);
     }
     was_on_face = on_face;
+    static bool was_open = false;
+    if (g_cc.open && !was_open)
+        g_mandy_rail = true;  // the editor opens with the pad on the list of options
+    was_open = g_cc.open;
+    if (g_mandy_walk_for >= 0 && !g_su_surp.on) {
+        CcRow r{};
+        r.arg = g_mandy_walk_for;
+        g_mandy_walk_for = -1;
+        walk_copy_person(r, false);
+        g_cc_note.clear();
+        logf("creator: Mandy SEXO - the person's walk too%s", g_cfg.walk_motion ? " (and their animations: walk_motion)" : "");
+    }
 }
 void mandy_face_changed()
 {
@@ -17017,6 +17034,8 @@ void cc_tick()
     // ui3: the Esc / B prompt clicked - one step of the back chain below, as the key (the loop has no branch for it)
     const bool evBack = std::any_of(evs.begin(), evs.end(), [](const CcEv& e) { return e.type == editor_input::Back; });
     for (const CcEv& e : evs) {
+        if (e.type == 2 || e.type == 4 || e.type == 6 || e.type == 10)
+            g_mandy_rail = false;  // Mandy: a click in the option's settings - the pad follows there
         if (g_cc.page == P_FACE && (e.type == 2 || e.type == 3 || e.type == 4 || e.type == 6 || e.type == 10 || e.type == 27 || e.type == 29 ||
                                     e.type == 30 || e.type == 32))
             mandy_face_changed();  // Mandy: the face moved - its picture is taken again
@@ -17282,6 +17301,34 @@ void cc_tick()
         g_hc_keys.dirty = false;
     }
     if (look_mix::active()) { cc_publish(); return; }  // opened by mouse in this batch
+    // Mandy (Angel 12-28): with the pad on the list of options - up / down choose the option, left / right HOMBRE / MUJER,
+    // A or right goes into its settings, B closes the editor. In the settings, B (at the end of its own steps) comes back here.
+    if (front && g_mandy_rail && !g_ccm.st && !g_cc.cmp && cc_ui3_on() && !now.tabs.empty()) {
+        if (up || dn || pu || pd) {
+            const int nt = static_cast<int>(now.tabs.size());
+            const int t = ((now.tab < 0 ? 0 : now.tab) + ((dn || pd) ? 1 : nt - 1)) % nt;
+            g_cc.page = cc_page_of(t);
+            g_cc.sel = 0;
+            cc_publish();
+            return;
+        }
+        if (lf && !ph.a) {
+            mandy_sex_pick(g_mandy_sex == 2 ? 1 : 2);
+            cc_publish();
+            return;
+        }
+        if (en || rt) {
+            g_mandy_rail = false;
+            cc_publish();
+            return;
+        }
+        if (bk) {
+            g_mandy_rail = false;
+            if (ph.b) cc_pad_closing(cpad::B);
+            if (g_close_clicks.due(true, ph.b ? cpad::B : 0)) cc_toggle();
+            return;
+        }
+    }
     if (front && g_ccm.st && (bk || (en && row_ok(g_cc.sel) && now.rows[g_cc.sel].act == A_MEASURE))) {
         cc_meas_end("stopped on the panel");
         cc_publish();
@@ -17648,6 +17695,8 @@ void cc_tick()
                 const auto stays = g_cc_note.find(" Only the look stays:");  // (that person cannot be asked for: cc_undo)
                 g_cc_note = "Back to before " + t + "." + (stays == std::string::npos ? "" : g_cc_note.substr(stays));
                 logf("ui3: the saved %s tried on went back off (Esc / B)", g_cc.page == P_OUTFITS ? "outfit" : "character");
+            } else if (cc_ui3_on() && !g_mandy_rail) {
+                g_mandy_rail = true;  // Mandy: B from an option's settings goes back to the list of options (the next B closes)
             } else if (cc_ui3_on() && now.tab > 0 && now.tab < static_cast<int>(now.tabs.size())) {
                 // ui3 (one back chain): a sub-page goes back to its group's first page, a group's page to the Character page;
                 // only there do Esc / B close the editor (F5 and the pad's open combination always close it at once)
