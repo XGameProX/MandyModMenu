@@ -1,0 +1,38 @@
+cmake version 4.5.0
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+-- Building for: Visual Studio 18 2026
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Verified VISE 1.1.0 Developer SDK (ABI 1.10)
+-- Configuring done (15.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: D:/a/MandyModMenu/MandyModMenu/build
+MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule D:/a/MandyModMenu/MandyModMenu/modmee/source/CMakeLists.txt
+  gtafits_net.cpp
+  net_windows.cpp
+  plugin.cpp
+  thumbcap.cpp
+  Generating Code...
+     Creating library D:/a/MandyModMenu/MandyModMenu/build/Release/modmee_core.lib and object D:/a/MandyModMenu/MandyModMenu/build/Release/modmee_core.exp
+  modmee_core.vcxproj -> D:\a\MandyModMenu\MandyModMenu\build\Release\modmee_core.dll
+MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
+
+  Building Custom Rule D:/a/MandyModMenu/MandyModMenu/modmee/source/CMakeLists.txt
+  loader.cpp
+     Creating library D:/a/MandyModMenu/MandyModMenu/build/Release/modmee.lib and object D:/a/MandyModMenu/MandyModMenu/build/Release/modmee.exp
+  modmee.vcxproj -> D:\a\MandyModMenu\MandyModMenu\build\Release\modmee.asi
+total 10464
+drwxr-xr-x 1 runneradmin 197121        0 Dec 29 02:18 .
+drwxr-xr-x 1 runneradmin 197121        0 Dec 29 02:14 ..
+-rw-r--r-- 1 runneradmin 197121     1560 Dec 29 02:18 log.txt
+-rwxr-xr-x 1 runneradmin 197121   357376 Dec 29 02:18 modmee.asi
+-rwxr-xr-x 1 runneradmin 197121 10342912 Dec 29 02:18 modmee_core.dll
+OK

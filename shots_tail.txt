@@ -1,0 +1,215 @@
+-- Building for: Visual Studio 18 2026
+-- The CXX compiler identification is MSVC 19.52.37032.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Verified VISE 1.1.0 Developer SDK (ABI 1.10)
+-- Configuring done (2.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: D:/a/MandyModMenu/MandyModMenu/build_t
+MSBuild version 18.13.1-1.26561.2+ed0dd0e9b for .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule D:/a/MandyModMenu/MandyModMenu/modmee/source/CMakeLists.txt
+  gtafits_net.cpp
+  net_windows.cpp
+  panel_windows.cpp
+  thumbcap.cpp
+  Generating Code...
+     Creating library D:/a/MandyModMenu/MandyModMenu/build_t/Release/panel_test.lib and object D:/a/MandyModMenu/MandyModMenu/build_t/Release/panel_test.exp
+  panel_test.vcxproj -> D:\a\MandyModMenu\MandyModMenu\build_t\Release\panel_test.exe
+before 1280x720 00 Character                    rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  16 -> chrome 35
+before 1280x720 01 Someone's look               rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows 819 -> chrome 35
+before 1280x720 02 Face                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  61 -> chrome 34
+before 1280x720 03 Body                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  19 -> chrome 35
+before 1280x720 04 Hair and beard               rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 245 -> chrome 36
+before 1280x720 05 Makeup and nails             rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows  83 -> chrome 36
+before 1280x720 06 Tattoos                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 842 -> chrome 36
+before 1280x720 07 Clothes                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 1103 -> chrome 36
+before 1280x720 08 Models                       rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  11 -> chrome 35
+before 1280x720 09 Jewellery and accessories    rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 304 -> chrome 36
+before 1280x720 10 Outfits                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  18 -> chrome 35
+before 1280x720 11 Fit, naked and motion        rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows 825 -> chrome 35
+before 1280x720 12 Saved characters             rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  27 -> chrome 35
+before 1280x720 13 Settings                     rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  24 -> chrome 34
+before-slider 1280x720 98 Body                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  19 -> chrome 34
+before 1920x1080 00 Character                    rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  16 -> chrome 35
+before 1920x1080 01 Someone's look               rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows 819 -> chrome 35
+before 1920x1080 02 Face                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  61 -> chrome 34
+before 1920x1080 03 Body                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  19 -> chrome 35
+before 1920x1080 04 Hair and beard               rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 245 -> chrome 36
+before 1920x1080 05 Makeup and nails             rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows  83 -> chrome 36
+before 1920x1080 06 Tattoos                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 842 -> chrome 36
+before 1920x1080 07 Clothes                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 1104 -> chrome 36
+before 1920x1080 08 Models                       rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  11 -> chrome 35
+before 1920x1080 09 Jewellery and accessories    rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 304 -> chrome 36
+before 1920x1080 10 Outfits                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  18 -> chrome 35
+before 1920x1080 11 Fit, naked and motion        rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows 825 -> chrome 35
+before 1920x1080 12 Saved characters             rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  27 -> chrome 35
+before 1920x1080 13 Settings                     rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  24 -> chrome 34
+before-slider 1920x1080 98 Body                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  19 -> chrome 34
+after 1280x720 00 Character                    rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  23 -> chrome 21
+after 1280x720 01 Someone's look               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows 819 -> chrome 21
+after 1280x720 02 Saved characters             rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  27 -> chrome 21
+after 1280x720 03 Face                         rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 1 rows  61 -> chrome 17
+after 1280x720 04 Body                         rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 2 rows  19 -> chrome 20
+after 1280x720 05 Fit, naked and motion        rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 2 rows 825 -> chrome 20
+after 1280x720 06 Hair and beard               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 245 -> chrome 22
+after 1280x720 07 Makeup and nails             rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows  83 -> chrome 22
+after 1280x720 08 Tattoos                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 842 -> chrome 22
+after 1280x720 09 Clothes                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 1104 -> chrome 22
+after 1280x720 10 Jewellery and accessories    rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 304 -> chrome 22
+after 1280x720 11 Outfits                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  17 -> chrome 21
+after 1280x720 12 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  11 -> chrome 18
+after 1280x720 13 Settings                     rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 1 rows  24 -> chrome 17
+after-slider 1280x720 98 Body                         rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 1 rows  19 -> chrome 19
+after-strip 1280x720 97 Character                    rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 4 rows  28 -> chrome 24
+after-outfits 1280x720 96 Outfits                      rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 4 rows  22 -> chrome 24
+after-hair-colour 1280x720 95 Hair and beard               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 1 rows  10 -> chrome 20
+after-wardrobe-try 1280x720 94 Clothes                      rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 3 rows 1104 -> chrome 23
+after-more 1280x720 99 Character                    rail  7 sub  3 bar 10 who 0 view 1 close 1 prompts 2 rows  23 -> chrome 24
+after-models-imported 1280x720 93 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  21 -> chrome 18
+after-models-slot 1280x720 92 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows   5 -> chrome 18
+after-models-choose 1280x720 91 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  13 -> chrome 18
+after-models-pending 1280x720 90 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  22 -> chrome 18
+after-models-pending-slot 1280x720 89 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows   6 -> chrome 18
+after-models-pending-choose 1280x720 88 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  13 -> chrome 18
+after 1920x1080 00 Character                    rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  23 -> chrome 21
+after 1920x1080 01 Someone's look               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows 819 -> chrome 21
+after 1920x1080 02 Saved characters             rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  27 -> chrome 21
+after 1920x1080 03 Face                         rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 1 rows  61 -> chrome 17
+after 1920x1080 04 Body                         rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 2 rows  19 -> chrome 20
+after 1920x1080 05 Fit, naked and motion        rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 2 rows 825 -> chrome 20
+after 1920x1080 06 Hair and beard               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 245 -> chrome 22
+after 1920x1080 07 Makeup and nails             rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows  83 -> chrome 22
+after 1920x1080 08 Tattoos                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 842 -> chrome 22
+after 1920x1080 09 Clothes                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 1103 -> chrome 22
+after 1920x1080 10 Jewellery and accessories    rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 304 -> chrome 22
+after 1920x1080 11 Outfits                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  17 -> chrome 21
+after 1920x1080 12 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  11 -> chrome 18
+after 1920x1080 13 Settings                     rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 1 rows  24 -> chrome 17
+after-slider 1920x1080 98 Body                         rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 1 rows  19 -> chrome 19
+after-strip 1920x1080 97 Character                    rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 4 rows  28 -> chrome 24
+after-outfits 1920x1080 96 Outfits                      rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 4 rows  22 -> chrome 24
+after-hair-colour 1920x1080 95 Hair and beard               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 1 rows  10 -> chrome 20
+after-wardrobe-try 1920x1080 94 Clothes                      rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 3 rows 1104 -> chrome 23
+after-more 1920x1080 99 Character                    rail  7 sub  3 bar 10 who 0 view 1 close 1 prompts 2 rows  23 -> chrome 24
+after-models-imported 1920x1080 93 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  21 -> chrome 18
+after-models-slot 1920x1080 92 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows   5 -> chrome 18
+after-models-choose 1920x1080 91 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  13 -> chrome 18
+after-models-pending 1920x1080 90 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  22 -> chrome 18
+after-models-pending-slot 1920x1080 89 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows   6 -> chrome 18
+after-models-pending-choose 1920x1080 88 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  13 -> chrome 18
+PASS pages: 72 pictures, 0 failed
+language: es (pack copied)
+before 1280x720 00 Character                    rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  16 -> chrome 35
+before 1280x720 01 Someone's look               rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows 819 -> chrome 35
+before 1280x720 02 Face                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  61 -> chrome 34
+before 1280x720 03 Body                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  19 -> chrome 35
+before 1280x720 04 Hair and beard               rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 245 -> chrome 36
+before 1280x720 05 Makeup and nails             rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows  83 -> chrome 36
+before 1280x720 06 Tattoos                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 842 -> chrome 36
+before 1280x720 07 Clothes                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 1103 -> chrome 36
+before 1280x720 08 Models                       rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  11 -> chrome 35
+before 1280x720 09 Jewellery and accessories    rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 304 -> chrome 36
+before 1280x720 10 Outfits                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  18 -> chrome 35
+before 1280x720 11 Fit, naked and motion        rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows 825 -> chrome 35
+before 1280x720 12 Saved characters             rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  27 -> chrome 35
+before 1280x720 13 Settings                     rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  25 -> chrome 34
+before-slider 1280x720 98 Body                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  19 -> chrome 34
+before 1920x1080 00 Character                    rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  16 -> chrome 35
+before 1920x1080 01 Someone's look               rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows 819 -> chrome 35
+before 1920x1080 02 Face                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  61 -> chrome 34
+before 1920x1080 03 Body                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  19 -> chrome 35
+before 1920x1080 04 Hair and beard               rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 245 -> chrome 36
+before 1920x1080 05 Makeup and nails             rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows  83 -> chrome 36
+before 1920x1080 06 Tattoos                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 842 -> chrome 36
+before 1920x1080 07 Clothes                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 1104 -> chrome 36
+before 1920x1080 08 Models                       rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  11 -> chrome 35
+before 1920x1080 09 Jewellery and accessories    rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 3 rows 304 -> chrome 36
+before 1920x1080 10 Outfits                      rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  18 -> chrome 35
+before 1920x1080 11 Fit, naked and motion        rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows 825 -> chrome 35
+before 1920x1080 12 Saved characters             rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 2 rows  27 -> chrome 35
+before 1920x1080 13 Settings                     rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  25 -> chrome 34
+before-slider 1920x1080 98 Body                         rail 14 sub  0 bar 10 who 3 view 5 close 1 prompts 1 rows  19 -> chrome 34
+after 1280x720 00 Character                    rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  23 -> chrome 21
+after 1280x720 01 Someone's look               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows 819 -> chrome 21
+after 1280x720 02 Saved characters             rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  27 -> chrome 21
+after 1280x720 03 Face                         rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 1 rows  61 -> chrome 17
+after 1280x720 04 Body                         rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 2 rows  19 -> chrome 20
+after 1280x720 05 Fit, naked and motion        rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 2 rows 825 -> chrome 20
+after 1280x720 06 Hair and beard               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 245 -> chrome 22
+after 1280x720 07 Makeup and nails             rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows  83 -> chrome 22
+after 1280x720 08 Tattoos                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 842 -> chrome 22
+after 1280x720 09 Clothes                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 1104 -> chrome 22
+after 1280x720 10 Jewellery and accessories    rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 304 -> chrome 22
+after 1280x720 11 Outfits                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  17 -> chrome 21
+after 1280x720 12 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  11 -> chrome 18
+after 1280x720 13 Settings                     rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 1 rows  25 -> chrome 17
+after-slider 1280x720 98 Body                         rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 1 rows  19 -> chrome 19
+after-strip 1280x720 97 Character                    rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 4 rows  28 -> chrome 24
+after-outfits 1280x720 96 Outfits                      rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 4 rows  22 -> chrome 24
+after-hair-colour 1280x720 95 Hair and beard               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 1 rows  10 -> chrome 20
+after-wardrobe-try 1280x720 94 Clothes                      rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 3 rows 1104 -> chrome 23
+after-more 1280x720 99 Character                    rail  7 sub  3 bar 10 who 0 view 1 close 1 prompts 2 rows  23 -> chrome 24
+after-models-imported 1280x720 93 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  21 -> chrome 18
+after-models-slot 1280x720 92 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows   5 -> chrome 18
+after-models-choose 1280x720 91 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  13 -> chrome 18
+after-models-pending 1280x720 90 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  22 -> chrome 18
+after-models-pending-slot 1280x720 89 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows   6 -> chrome 18
+after-models-pending-choose 1280x720 88 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  13 -> chrome 18
+after 1920x1080 00 Character                    rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  23 -> chrome 21
+after 1920x1080 01 Someone's look               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows 819 -> chrome 21
+after 1920x1080 02 Saved characters             rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  27 -> chrome 21
+after 1920x1080 03 Face                         rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 1 rows  61 -> chrome 17
+after 1920x1080 04 Body                         rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 2 rows  19 -> chrome 20
+after 1920x1080 05 Fit, naked and motion        rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 2 rows 825 -> chrome 20
+after 1920x1080 06 Hair and beard               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 245 -> chrome 22
+after 1920x1080 07 Makeup and nails             rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows  83 -> chrome 22
+after 1920x1080 08 Tattoos                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 842 -> chrome 22
+after 1920x1080 09 Clothes                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 1103 -> chrome 22
+after 1920x1080 10 Jewellery and accessories    rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 3 rows 304 -> chrome 22
+after 1920x1080 11 Outfits                      rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 2 rows  17 -> chrome 21
+after 1920x1080 12 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  11 -> chrome 18
+after 1920x1080 13 Settings                     rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 1 rows  25 -> chrome 17
+after-slider 1920x1080 98 Body                         rail  7 sub  2 bar 7 who 0 view 1 close 1 prompts 1 rows  19 -> chrome 19
+after-strip 1920x1080 97 Character                    rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 4 rows  28 -> chrome 24
+after-outfits 1920x1080 96 Outfits                      rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 4 rows  22 -> chrome 24
+after-hair-colour 1920x1080 95 Hair and beard               rail  7 sub  3 bar 7 who 0 view 1 close 1 prompts 1 rows  10 -> chrome 20
+after-wardrobe-try 1920x1080 94 Clothes                      rail  7 sub  3 bar 8 who 0 view 1 close 1 prompts 3 rows 1104 -> chrome 23
+after-more 1920x1080 99 Character                    rail  7 sub  3 bar 10 who 0 view 1 close 1 prompts 2 rows  23 -> chrome 24
+after-models-imported 1920x1080 93 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  21 -> chrome 18
+after-models-slot 1920x1080 92 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows   5 -> chrome 18
+after-models-choose 1920x1080 91 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  13 -> chrome 18
+after-models-pending 1920x1080 90 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  22 -> chrome 18
+after-models-pending-slot 1920x1080 89 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows   6 -> chrome 18
+after-models-pending-choose 1920x1080 88 Models                       rail  7 sub  0 bar 7 who 0 view 1 close 1 prompts 2 rows  13 -> chrome 18
+PASS pages: 72 pictures, 0 failed
+00-character-1920.png
+01-someone-s-look-1920.png
+02-saved-characters-1920.png
+03-face-1920.png
+04-body-1920.png
+05-fit--naked-and-motion-1920.png
+06-hair-and-beard-1920.png
+07-makeup-and-nails-1920.png
+08-tattoos-1920.png
+09-clothes-1920.png
+10-jewellery-and-accessories-1920.png
+11-outfits-1920.png
+12-models-1920.png
+13-settings-1920.png
+zz-hair-colour-1920.png
+zz-models-choose-1920.png
+zz-models-imported-1920.png
+zz-models-pending-1920.png
+zz-models-pending-choose-1920.png
+zz-models-pending-slot-1920.png
+zz-models-slot-1920.png
+zz-more-fold-1920.png
+zz-outfit-try-1920.png
+zz-slider-1920.png
+zz-strip-try-1920.png
+zz-wardrobe-try-1920.png
